@@ -1,0 +1,25 @@
+name: Validate Java stream and images
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: mvn --batch-mode verify
+      - run: docker build --target producer -t aeroradar-producer:ci .
+      - run: docker build --target flink -t aeroradar-flink:ci .
+      - run: docker build --target dashboard -t aeroradar-dashboard:ci .
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: validation
+          path: '**/target/surefire-reports/*.xml'

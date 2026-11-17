@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>AeroRadar · Tráfico observado</title>
+    <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="/app.css?v=1.0.0" />
+    <script src="/vendor/leaflet/leaflet.js" defer></script>
+    <script src="/vendor/chart.umd.min.js" defer></script>
+    <script src="/app.js?v=1.0.0" defer></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/">✈ <span>AeroRadar</span></a
+      ><span class="header-caption">Península, Baleares y entorno</span
+      ><span id="connection" class="connection"><i></i>Conectando</span>
+    </header>
+    <aside>
+      <div class="workspace">
+        <strong>Tráfico aéreo observado</strong
+        ><span id="source-label">Captura real · 10 de noviembre de 2026</span>
+      </div>
+      <nav aria-label="Navegación">
+        <button class="active" data-view="radar"><span>◎</span> Radar</button
+        ><button data-view="activity"><span>▥</span> Actividad</button
+        ><button data-view="sources"><span>ⓘ</span> Datos y alcance</button>
+      </nav>
+      <div class="side-info">
+        <span class="muted">Reloj de la fuente</span
+        ><strong id="source-clock">Esperando posiciones</strong
+        ><span id="replay-badge">Reproducción a 10×</span>
+      </div>
+      <div class="side-footer">
+        <i></i> Entorno de demostración
+        <p>
+          Posiciones históricas reales. Las señales detectadas requieren
+          revisión.
+        </p>
+      </div>
+    </aside>
+    <main>
+      <section id="radar" class="view">
+        <div class="title">
+          <div>
+            <h1>Tráfico aéreo</h1>
+            <p>Posiciones, trayectorias y patrones del flujo observado.</p>
+          </div>
+          <button id="reset-map" class="outline">Ver toda la zona</button>
+        </div>
+        <div class="kpis">
+          <article>
+            <span>En vuelo · selección</span><strong id="airborne">—</strong>
+          </article>
+          <article>
+            <span>Visibles · últimos 3 min</span><strong id="visible">—</strong>
+          </article>
+          <article>
+            <span>Entrada global / s · 5 s</span><strong id="rate">—</strong>
+          </article>
+          <article>
+            <span>Latencia observada p95</span><strong id="latency">—</strong>
+          </article>
+        </div>
+        <div class="filters">
+          <label class="search"
+            ><span>Buscar aeronave</span
+            ><input
+              id="search"
+              type="search"
+              placeholder="Indicativo o dirección ICAO" /></label
+          ><label
+            ><span>Zona observada</span
+            ><select id="zone">
+              <option value="">Todas las zonas</option>
+              <option>Norte</option>
+              <option>Oeste</option>
+              <option>Centro y sur</option>
+              <option>Baleares y entorno</option>
+            </select></label
+          ><label class="check"
+            ><input id="only-airborne" type="checkbox" /> Solo en vuelo</label
+          >
+        </div>
+        <p id="feed-note" class="feed-note">
+          Esperando el primer lote confirmado del flujo.
+        </p>
+        <div class="radar-grid">
+          <div>
+            <div class="map-frame">
+              <div
+                id="map"
+                aria-label="Mapa de las posiciones observadas"
+              ></div>
+              <div class="legend">
+                <span><b class="plane-dot"></b> En vuelo</span
+                ><span
+                  ><b class="ground-dot"></b> En tierra o datos
+                  incompletos</span
+                ><span>Rumbo y posición publicados por la fuente</span>
+              </div>
+            </div>
+            <article id="selection" class="panel selection">
+              <h2>Detalle de la observación</h2>
+              <p class="muted">
+                Selecciona una aeronave en el mapa para consultar su
+                trayectoria.
+              </p>
+            </article>
+          </div>
+          <article class="panel alerts-panel">
+            <div class="panel-heading">
+              <h2>Señales recientes</h2>
+              <span id="alert-count" class="count">0</span>
+            </div>
+            <select id="alert-filter" aria-label="Tipo de señal">
+              <option value="">Todos los patrones</option>
+              <option value="sustained_descent">Descenso medido</option>
+              <option value="circling">Giro en círculo</option>
+              <option value="coverage_gap">Sin nuevas posiciones</option>
+              <option value="squawk">Códigos especiales</option>
+            </select>
+            <div id="alerts" class="alert-list">
+              <p class="empty">Todavía no hay señales en el flujo.</p>
+            </div>
+            <p class="panel-note">
+              Un patrón no confirma una incidencia. Una desaparición puede ser
+              una pérdida de cobertura o una salida de la zona.
+            </p>
+          </article>
+        </div>
+      </section>
+      <section id="activity" class="view hidden">
+        <div class="title">
+          <div>
+            <h1>Actividad observada</h1>
+            <p>Agregados de las posiciones almacenadas en ClickHouse.</p>
+          </div>
+          <button id="refresh-metrics" class="outline">Actualizar</button>
+        </div>
+        <p id="metrics-error" class="error hidden" role="alert"></p>
+        <div class="kpis">
+          <article>
+            <span>Posiciones únicas</span
+            ><strong id="total-positions">—</strong>
+          </article>
+          <article>
+            <span>Aeronaves distintas</span
+            ><strong id="total-aircraft">—</strong>
+          </article>
+          <article class="wide">
+            <span>Periodo recibido · UTC</span
+            ><strong id="received-period" class="period">—</strong>
+          </article>
+        </div>
+        <article class="panel">
+          <h2>Aeronaves observadas por hora</h2>
+          <p class="muted">
+            Una aeronave puede aparecer en varias horas. No es un recuento de
+            vuelos comerciales.
+          </p>
+          <div class="chart-frame">
+            <canvas
+              id="hourly-chart"
+              role="img"
+              aria-label="Aeronaves distintas por hora"
+            ></canvas>
+          </div>
+        </article>
+        <div class="activity-grid">
+          <article class="panel">
+            <h2>Movimientos próximos a aeropuertos</h2>
+            <p class="muted">
+              Cambios observados entre tierra y vuelo, a menos de 15 km.
+              Ventanas cerradas de un minuto.
+            </p>
+            <div id="airport-table" class="table-wrap"></div>
+          </article>
+          <article class="panel">
+            <h2>Patrones por tipo</h2>
+            <div id="patterns-table" class="table-wrap"></div>
+            <p class="panel-note">
+              Son coincidencias de reglas, no incidentes confirmados. Un
+              descenso prolongado puede producir varias coincidencias.
+            </p>
+          </article>
+        </div>
+      </section>
+      <section id="sources" class="view hidden">
+        <div class="title">
+          <div>
+            <h1>Datos y alcance</h1>
+            <p>
+              La procedencia de las observaciones y el significado de cada
+              indicador.
+            </p>
+          </div>
+        </div>
+        <article class="panel readable">
+          <h2>Captura incluida en la reproducción</h2>
+          <p>
+            El modo de reproducción usa la captura pública de ADSB.lol del 10 de
+            noviembre de 2026: 1.386.938 posiciones de 2.758 aeronaves dentro de
+            35–44° N y 10° O–5° E. Incluye la península, Baleares y zonas
+            próximas de Portugal, Francia y Marruecos; no incluye Canarias.
+          </p>
+          <p>
+            Se conserva el instante original de cada posición. El reloj de la
+            fuente avanza diez segundos por cada segundo real. No se interpolan
+            posiciones ni se añaden aeronaves ficticias. El productor se detiene
+            al terminar el archivo y no repite automáticamente el día.
+          </p>
+          <h2>Qué significan las señales</h2>
+          <ul>
+            <li>
+              <strong>Descenso medido:</strong> dos observaciones consecutivas
+              con más de 3.000 pies/min de descenso, separadas como máximo 45
+              segundos. Puede ser una maniobra normal.
+            </li>
+            <li>
+              <strong>Giro en círculo:</strong> rumbo neto acumulado de al menos
+              330°, con predominio del mismo sentido y cierre espacial en menos
+              de cinco minutos. No confirma una espera operacional.
+            </li>
+            <li>
+              <strong>Código especial:</strong> 7500, 7600 o 7700 observado en
+              el transpondedor. La interpretación exige comprobar la fuente.
+            </li>
+            <li>
+              <strong>Sin nuevas posiciones:</strong> 180 segundos sin
+              observaciones, medidos con el reloj del flujo. Puede ser
+              cobertura, aterrizaje o salida de la zona.
+            </li>
+          </ul>
+          <h2>Datos que no están disponibles</h2>
+          <p>
+            El aeropuerto más próximo es una relación geográfica con
+            OurAirports. No identifica el origen ni el destino del vuelo. Sin
+            horarios ni información de itinerarios no se calculan retrasos. El
+            indicativo y la altitud pueden faltar; se muestran como
+            desconocidos.
+          </p>
+          <h2>Métricas y persistencia</h2>
+          <p>
+            La latencia p95 mide el tiempo entre publicación en Kafka y
+            proyección, sobre las últimas 10.000 posiciones de este proceso.
+            Incluye la confirmación de los checkpoints. El contador de
+            posiciones únicas del almacén elimina repeticiones por dirección
+            ICAO e instante.
+          </p>
+          <p>
+            Flink mantiene estado y checkpoints. La proyección a ClickHouse
+            puede repetirse tras un reinicio; las claves estables y las
+            consultas FINAL evitan duplicar los resultados visibles. Los
+            registros se conservan siete días desde su ingesta.
+          </p>
+          <h2>Fuentes</h2>
+          <p>
+            Posiciones:
+            <a href="https://adsb.lol/" target="_blank" rel="noreferrer"
+              >ADSB.lol</a
+            >, base derivada bajo ODbL 1.0. Aeropuertos:
+            <a
+              href="https://ourairports.com/data/"
+              target="_blank"
+              rel="noreferrer"
+              >OurAirports</a
+            >, datos publicados como dominio público. Cartografía: ©
+            colaboradores de OpenStreetMap, con atribución visible en el mapa.
+          </p>
+          <p>
+            Existe un adaptador opcional de OpenSky. Sus condiciones de
+            redistribución son diferentes; las capturas públicas de esta
+            demostración se realizan únicamente con el día de ADSB.lol.
+          </p>
+        </article>
+      </section>
+      <footer>
+        <span>AeroRadar / Observaciones históricas</span
+        ><span>Flink · Kafka · ClickHouse</span>
+      </footer>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "producer_events": 1386938,
+  "producer_wall_seconds": 8639.994002691,
+  "source_first_event": 1794268800100,
+  "source_last_event": 1794355199580,
+  "clickhouse_totals": {
+    "positions": 1386938,
+    "aircraft": 2758,
+    "firstEvent": 1794268800100,
+    "lastEvent": 1794355199580
+  },
+  "patterns": [
+    {
+      "type": "coverage_gap",
+      "count": 4559
+    },
+    {
+      "type": "sustained_descent",
+      "count": 3577
+    },
+    {
+      "type": "circling",
+      "count": 112
+    }
+  ],
+  "producer_exit_code": 0,
+  "unique_positions_match": true,
+  "dataset_sha256": "c78223e2b6bf11370f816335c631184f55eab1eeb8ecf760b2d2dd4d5dbaa524",
+  "mean_source_events_per_second": 160.525,
+  "replay_speed": 10,
+  "bounded_replay_completed": true
+}

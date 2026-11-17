@@ -1,0 +1,147 @@
+package es.pedroflores.aero.flink;
+
+import es.pedroflores.aero.common.*;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import org.apache.flink.api.common.eventtime.WatermarkStrategy;
+import org.apache.flink.api.common.serialization.*;
+import org.apache.flink.api.common.typeinfo.*;
+import org.apache.flink.connector.base.DeliveryGuarantee;
+import org.apache.flink.connector.kafka.sink.*;
+import org.apache.flink.connector.kafka.source.KafkaSource;
+import org.apache.flink.connector.kafka.source.enumerator.initializer.OffsetsInitializer;
+import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
+import org.apache.flink.streaming.api.windowing.assigners.TumblingEventTimeWindows;
+import org.apache.kafka.clients.producer.ProducerRecord;
+
+public final class AirspaceJob {
+  private static String env(String key, String fallback) {
+    return System.getenv().getOrDefault(key, fallback);
+  }
+
+  public static void main(String[] args) throws Exception {
+    var configuration = new org.apache.flink.configuration.Configuration();
+    configuration.set(
+        org.apache.flink.configuration.CheckpointingOptions.CHECKPOINT_STORAGE, "filesystem");
+    configuration.set(
+        org.apache.flink.configuration.CheckpointingOptions.CHECKPOINTS_DIRECTORY,
+        env("CHECKPOINT_PATH", "file:///checkpoints"));
+    configuration.set(
+        org.apache.flink.configuration.CheckpointingOptions.EXTERNALIZED_CHECKPOINT_RETENTION,
+        org.apache.flink.configuration.ExternalizedCheckpointRetention.RETAIN_ON_CANCELLATION);
+    var environment = StreamExecutionEnvironment.getExecutionEnvironment(configuration);
+    environment.setParallelism(1);
+    environment.enableCheckpointing(2000);
+    environment.getCheckpointConfig().setMinPauseBetweenCheckpoints(1000);
+    environment.getCheckpointConfig().setCheckpointTimeout(60000);
+    var source =
+        KafkaSource.<FlightEvent>builder()
+            .setBootstrapServers(env("KAFKA_BOOTSTRAP", "kafka:9092"))
+            .setTopics("flight-positions")
+            .setGroupId("aeroradar-flink-v1")
+            .setStartingOffsets(OffsetsInitializer.earliest())
+            .setValueOnlyDeserializer(new Positions())
+            .setProperty("commit.offsets.on.checkpoint", "true")
+            .build();
+    var positions =
+        environment
+            .fromSource(
+                source,
+                WatermarkStrategy.<FlightEvent>forBoundedOutOfOrderness(Duration.ofSeconds(5))
+                    .withTimestampAssigner((event, timestamp) -> event.eventTime)
+                    .withIdleness(Duration.ofSeconds(30)),
+                "Avro positions")
+            .uid("positions-source");
+    var tracked =
+        positions
+            .keyBy(event -> event.icao)
+            .process(new Trajectory())
+            .name("Trajectory and coverage")
+            .uid("trajectory-state");
+    tracked
+        .map(
+            event -> {
+              try {
+                return RegistryCodec.JSON.writeValueAsString(event);
+              } catch (IOException exception) {
+                throw new java.io.UncheckedIOException(exception);
+              }
+            })
+        .returns(Types.STRING)
+        .sinkTo(strings("flight-enriched", "enriched"))
+        .uid("enriched-sink");
+    var alerts = tracked.getSideOutput(Trajectory.ALERTS).union(Descent.detect(tracked));
+    alerts
+        .sinkTo(
+            KafkaSink.<AirAlert>builder()
+                .setBootstrapServers(env("KAFKA_BOOTSTRAP", "kafka:9092"))
+                .setRecordSerializer(new Alerts())
+                .setDeliveryGuarantee(DeliveryGuarantee.EXACTLY_ONCE)
+                .setTransactionalIdPrefix("aeroradar-alerts-v1-")
+                .setProperty("transaction.timeout.ms", "60000")
+                .build())
+        .uid("alert-sink");
+    tracked
+        .keyBy(event -> event.zone)
+        .window(TumblingEventTimeWindows.of(Duration.ofMinutes(1)))
+        .process(new MinuteWindows())
+        .name("One-minute observed traffic")
+        .uid("minute-windows")
+        .sinkTo(strings("flight-windows", "windows"))
+        .uid("windows-sink");
+    environment.execute("AeroRadar · event-time trajectories and CEP");
+  }
+
+  private static KafkaSink<String> strings(String topic, String prefix) {
+    return KafkaSink.<String>builder()
+        .setBootstrapServers(env("KAFKA_BOOTSTRAP", "kafka:9092"))
+        .setRecordSerializer(
+            KafkaRecordSerializationSchema.builder()
+                .setTopic(topic)
+                .setValueSerializationSchema(new SimpleStringSchema())
+                .build())
+        .setDeliveryGuarantee(DeliveryGuarantee.EXACTLY_ONCE)
+        .setTransactionalIdPrefix("aeroradar-" + prefix + "-v1-")
+        .setProperty("transaction.timeout.ms", "60000")
+        .build();
+  }
+
+  static final class Positions implements DeserializationSchema<FlightEvent> {
+    private final RegistryCodec codec =
+        new RegistryCodec(env("SCHEMA_REGISTRY_URL", "http://schema-registry:8081"));
+
+    public FlightEvent deserialize(byte[] bytes) throws IOException {
+      var event = codec.readPosition(bytes);
+      if (!event.valid()) throw new IOException("Invalid position schema content");
+      return event;
+    }
+
+    public boolean isEndOfStream(FlightEvent event) {
+      return false;
+    }
+
+    public TypeInformation<FlightEvent> getProducedType() {
+      return TypeInformation.of(FlightEvent.class);
+    }
+  }
+
+  static final class Alerts implements KafkaRecordSerializationSchema<AirAlert> {
+    private final RegistryCodec codec =
+        new RegistryCodec(env("SCHEMA_REGISTRY_URL", "http://schema-registry:8081"));
+
+    public ProducerRecord<byte[], byte[]> serialize(
+        AirAlert event, KafkaSinkContext context, Long timestamp) {
+      try {
+        return new ProducerRecord<>(
+            "flight-alerts",
+            null,
+            event.eventTime,
+            event.icao.getBytes(StandardCharsets.UTF_8),
+            codec.writeAlert(event));
+      } catch (IOException exception) {
+        throw new java.io.UncheckedIOException(exception);
+      }
+    }
+  }
+}

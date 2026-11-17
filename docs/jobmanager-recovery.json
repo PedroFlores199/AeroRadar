@@ -1,0 +1,17 @@
+{
+  "before_job_id": "daf085b6d5709cddc6e2f46615be2d4b",
+  "after_job_id": "45a002d22e82888d05f84dc97e574957",
+  "before_checkpoint": 12154,
+  "restored": {
+    "id": 12157,
+    "restore_timestamp": 1794910640432,
+    "is_savepoint": true,
+    "external_path": "file:/checkpoints/daf085b6d5709cddc6e2f46615be2d4b/chk-12157"
+  },
+  "after_state": "RUNNING",
+  "state_size_bytes": 253567,
+  "unique_positions_before": 1386938,
+  "unique_positions_after": 1386938,
+  "automatic_restore": true,
+  "passed": true
+}

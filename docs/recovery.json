@@ -1,0 +1,105 @@
+{
+  "job_id": "daf085b6d5709cddc6e2f46615be2d4b",
+  "before": {
+    "checkpoint": {
+      "className": "completed",
+      "id": 1355,
+      "status": "COMPLETED",
+      "is_savepoint": false,
+      "savepointFormat": null,
+      "trigger_timestamp": 1794888995140,
+      "latest_ack_timestamp": 1794888995159,
+      "checkpointed_size": 946895,
+      "state_size": 946895,
+      "end_to_end_duration": 19,
+      "alignment_buffered": 0,
+      "processed_data": 13,
+      "persisted_data": 0,
+      "num_subtasks": 5,
+      "num_acknowledged_subtasks": 5,
+      "checkpoint_type": "CHECKPOINT",
+      "tasks": {},
+      "external_path": "file:/checkpoints/daf085b6d5709cddc6e2f46615be2d4b/chk-1355",
+      "discarded": false
+    },
+    "counts": {
+      "restored": 0,
+      "total": 1414,
+      "in_progress": 0,
+      "completed": 1355,
+      "failed": 59
+    },
+    "clock": 1794296015240
+  },
+  "observations": [
+    {
+      "seconds": 0.96,
+      "state": "RESTARTING",
+      "restored": 0,
+      "clock": 1794296015240
+    },
+    {
+      "seconds": 2.99,
+      "state": "RESTARTING",
+      "restored": 0,
+      "clock": 1794296015240
+    },
+    {
+      "seconds": 5.02,
+      "state": "RESTARTING",
+      "restored": 2,
+      "clock": 1794296015240
+    },
+    {
+      "seconds": 7.04,
+      "state": "RESTARTING",
+      "restored": 2,
+      "clock": 1794296099460
+    },
+    {
+      "seconds": 9.06,
+      "state": "RUNNING",
+      "restored": 3,
+      "clock": 1794296119280
+    }
+  ],
+  "after": {
+    "checkpoint": {
+      "className": "completed",
+      "id": 1357,
+      "status": "COMPLETED",
+      "is_savepoint": false,
+      "savepointFormat": null,
+      "trigger_timestamp": 1794889005571,
+      "latest_ack_timestamp": 1794889005613,
+      "checkpointed_size": 884888,
+      "state_size": 884888,
+      "end_to_end_duration": 42,
+      "alignment_buffered": 0,
+      "processed_data": 0,
+      "persisted_data": 0,
+      "num_subtasks": 5,
+      "num_acknowledged_subtasks": 5,
+      "checkpoint_type": "CHECKPOINT",
+      "tasks": {},
+      "external_path": "file:/checkpoints/daf085b6d5709cddc6e2f46615be2d4b/chk-1357",
+      "discarded": false
+    },
+    "restored": {
+      "id": 1355,
+      "restore_timestamp": 1794889002247,
+      "is_savepoint": false,
+      "external_path": "file:/checkpoints/daf085b6d5709cddc6e2f46615be2d4b/chk-1355"
+    },
+    "counts": {
+      "restored": 3,
+      "total": 1416,
+      "in_progress": 0,
+      "completed": 1357,
+      "failed": 59
+    },
+    "clock": 1794296119280
+  },
+  "seconds": 9.06,
+  "passed": true
+}

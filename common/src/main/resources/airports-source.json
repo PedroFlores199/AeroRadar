@@ -1,0 +1,9 @@
+{
+  "url": "https://ourairports.com/data/",
+  "csv_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+  "source_sha256": "9d6a27f0a3067364cd92ea49589c3f515d0330c3aa5ff30e98b007cbfabd05df",
+  "retrieved": "2026-11-17",
+  "selected": 69,
+  "selection": "Large/medium airports in ES/PT within 35..44N, -10..5E; proximity is not origin or destination.",
+  "license": "Public domain per OurAirports data page"
+}

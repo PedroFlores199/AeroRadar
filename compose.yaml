@@ -1,0 +1,155 @@
+services:
+  kafka:
+    image: apache/kafka:4.2.0@sha256:9516fb7634bad307d17c33b589fde9023003b0cb761374f500002b980a3149b9
+    environment:
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENERS: INTERNAL://:9092,EXTERNAL://:59092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092,EXTERNAL://localhost:59092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_MAX_TIMEOUT_MS: 900000
+      KAFKA_LOG_RETENTION_HOURS: 168
+      KAFKA_LOG_MESSAGE_TIMESTAMP_TYPE: LogAppendTime
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx384m
+    ports: ["127.0.0.1:59092:59092"]
+    volumes: ["kafka-data:/var/lib/kafka/data"]
+    mem_limit: 900m
+    healthcheck:
+      test: [CMD-SHELL, "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null"]
+      interval: 15s
+      start_period: 30s
+      timeout: 10s
+      retries: 12
+  topics:
+    image: apache/kafka:4.2.0@sha256:9516fb7634bad307d17c33b589fde9023003b0cb761374f500002b980a3149b9
+    depends_on:
+      kafka: {condition: service_healthy}
+    environment:
+      KAFKA_HEAP_OPTS: -Xms32m -Xmx128m
+    volumes: ["./scripts/topics.sh:/topics.sh:ro"]
+    entrypoint: [/bin/sh, /topics.sh]
+    mem_limit: 256m
+  schema-registry:
+    image: confluentinc/cp-schema-registry:8.2.1@sha256:43ffd53d147353c97d1f98c5c9777c70919dd86cf141b42aaa94bb552a875b42
+    environment:
+      SCHEMA_REGISTRY_HOST_NAME: schema-registry
+      SCHEMA_REGISTRY_LISTENERS: http://0.0.0.0:8081
+      SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS: PLAINTEXT://kafka:9092
+      SCHEMA_REGISTRY_HEAP_OPTS: -Xms128m -Xmx256m
+    depends_on:
+      kafka: {condition: service_healthy}
+    ports: ["127.0.0.1:58081:8081"]
+    mem_limit: 600m
+    healthcheck:
+      test: [CMD-SHELL, "curl -fsS http://localhost:8081/subjects >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.8@sha256:5d30ac138948b43fd928842be7da1dcd2de712d32ba6c42368ff5009ba2072ff
+    environment:
+      CLICKHOUSE_USER: admin
+      CLICKHOUSE_PASSWORD: local-admin-demo
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ./clickhouse/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./clickhouse/resources.xml:/etc/clickhouse-server/config.d/resources.xml:ro
+    ports: ["127.0.0.1:58123:8123"]
+    mem_limit: 1100m
+    healthcheck:
+      test: [CMD-SHELL, "clickhouse-client --user admin --password local-admin-demo --query 'SELECT 1' >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+  database:
+    image: clickhouse/clickhouse-server:26.8@sha256:5d30ac138948b43fd928842be7da1dcd2de712d32ba6c42368ff5009ba2072ff
+    entrypoint: [/bin/sh, -c, "clickhouse-client --host clickhouse --user admin --password local-admin-demo --multiquery </init.sql"]
+    volumes: ["./clickhouse/init.sql:/init.sql:ro"]
+    depends_on:
+      clickhouse: {condition: service_healthy}
+    mem_limit: 256m
+  checkpoint-permissions:
+    image: flink:2.2.1-scala_2.12-java21@sha256:d1e289a944eca9e23f3ab3bf1ad318dcd2a0382ed5c2a8fa9327d0e5931cab45
+    user: root
+    entrypoint: [/bin/sh, -c, "chown -R flink:flink /checkpoints"]
+    volumes: ["checkpoints:/checkpoints"]
+  jobmanager:
+    build: {context: ., target: flink}
+    entrypoint: [/bin/bash, /opt/flink/start-aeroradar.sh]
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+        jobmanager.memory.process.size: 800m
+        taskmanager.memory.process.size: 1500m
+        taskmanager.numberOfTaskSlots: 1
+        parallelism.default: 1
+        execution.checkpointing.dir: file:///checkpoints
+      KAFKA_BOOTSTRAP: kafka:9092
+      SCHEMA_REGISTRY_URL: http://schema-registry:8081
+    volumes: ["checkpoints:/checkpoints", "./scripts/start-flink-job.sh:/opt/flink/start-aeroradar.sh:ro"]
+    depends_on:
+      topics: {condition: service_completed_successfully}
+      schema-registry: {condition: service_healthy}
+      checkpoint-permissions: {condition: service_completed_successfully}
+    ports: ["127.0.0.1:58082:8081"]
+    mem_limit: 1000m
+  taskmanager:
+    build: {context: ., target: flink}
+    command: taskmanager
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+        taskmanager.memory.process.size: 1500m
+        taskmanager.numberOfTaskSlots: 1
+        parallelism.default: 1
+    volumes: ["checkpoints:/checkpoints"]
+    depends_on: [jobmanager]
+    mem_limit: 1700m
+  dashboard:
+    build: {context: ., target: dashboard}
+    environment:
+      BIND_ADDRESS: 0.0.0.0
+      KAFKA_BOOTSTRAP: kafka:9092
+      SCHEMA_REGISTRY_URL: http://schema-registry:8081
+      CLICKHOUSE_URL: http://clickhouse:8123
+      REPLAY_SPEED: ${REPLAY_SPEED:-10}
+    depends_on:
+      topics: {condition: service_completed_successfully}
+      clickhouse: {condition: service_healthy}
+      database: {condition: service_completed_successfully}
+      schema-registry: {condition: service_healthy}
+    ports: ["127.0.0.1:5103:5103"]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 650m
+  producer:
+    build: {context: ., target: producer}
+    environment:
+      KAFKA_BOOTSTRAP: kafka:9092
+      SCHEMA_REGISTRY_URL: http://schema-registry:8081
+      REPLAY_FILE: /replay/2026-11-10.jsonl.gz
+      REPLAY_SPEED: ${REPLAY_SPEED:-10}
+      REPLAY_START: ${REPLAY_START:-}
+      REPLAY_DURATION_SECONDS: ${REPLAY_DURATION_SECONDS:-0}
+      REPLAY_MAX_EVENTS: ${REPLAY_MAX_EVENTS:-0}
+    volumes: ["./data/replay:/replay:ro"]
+    depends_on:
+      topics: {condition: service_completed_successfully}
+      schema-registry: {condition: service_healthy}
+      taskmanager: {condition: service_started}
+    mem_limit: 300m
+volumes:
+  kafka-data:
+  clickhouse-data:
+  checkpoints:

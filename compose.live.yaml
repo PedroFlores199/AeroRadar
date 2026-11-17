@@ -1,0 +1,11 @@
+services:
+  producer:
+    environment:
+      MODE: live
+      OPENSKY_REDISTRIBUTION_NOTICE_ACK: ${OPENSKY_REDISTRIBUTION_NOTICE_ACK:-}
+      OPENSKY_CLIENT_ID: ${OPENSKY_CLIENT_ID:-}
+      OPENSKY_CLIENT_SECRET: ${OPENSKY_CLIENT_SECRET:-}
+      POLL_SECONDS: ${POLL_SECONDS:-60}
+  dashboard:
+    environment:
+      MODE: live

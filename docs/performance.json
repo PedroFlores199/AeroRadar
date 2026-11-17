@@ -1,0 +1,344 @@
+{
+  "measured_at": "2026-11-17T04:37:48.015686+00:00",
+  "environment": "Mac M2 Max 32 GB; Docker Desktop VM 8 GB; local single-broker demo; other portfolio services and an image build shared the host.",
+  "seconds": 180.891,
+  "mean_events_per_second": 263.78,
+  "peak_5_second_rate": 327.62,
+  "last_p95_ms": 2008.0,
+  "p95_definition": "PublishedAt in producer to ClickHouse projection at dashboard, rolling last 10000 positions of this dashboard process. Includes Kafka transaction/checkpoint confirmation; no claim of full-day latency percentile.",
+  "samples": [
+    {
+      "seconds": 0.197,
+      "positions": 116305,
+      "clock": 1794306873350,
+      "active_aircraft": 417,
+      "airborne": 339,
+      "p95_last_10000_ms": 3434.0,
+      "connected": true
+    },
+    {
+      "seconds": 5.252,
+      "positions": 117828,
+      "clock": 1794306933000,
+      "active_aircraft": 421,
+      "airborne": 340,
+      "p95_last_10000_ms": 3434.0,
+      "connected": true
+    },
+    {
+      "seconds": 10.27,
+      "positions": 118880,
+      "clock": 1794306973270,
+      "active_aircraft": 427,
+      "airborne": 349,
+      "p95_last_10000_ms": 3434.0,
+      "connected": true
+    },
+    {
+      "seconds": 15.293,
+      "positions": 120464,
+      "clock": 1794307033280,
+      "active_aircraft": 423,
+      "airborne": 345,
+      "p95_last_10000_ms": 3434.0,
+      "connected": true
+    },
+    {
+      "seconds": 20.338,
+      "positions": 121498,
+      "clock": 1794307073270,
+      "active_aircraft": 428,
+      "airborne": 351,
+      "p95_last_10000_ms": 3233.0,
+      "connected": true
+    },
+    {
+      "seconds": 25.356,
+      "positions": 123063,
+      "clock": 1794307133260,
+      "active_aircraft": 436,
+      "airborne": 354,
+      "p95_last_10000_ms": 2223.0,
+      "connected": true
+    },
+    {
+      "seconds": 30.378,
+      "positions": 124122,
+      "clock": 1794307173200,
+      "active_aircraft": 426,
+      "airborne": 348,
+      "p95_last_10000_ms": 2199.0,
+      "connected": true
+    },
+    {
+      "seconds": 35.416,
+      "positions": 125703,
+      "clock": 1794307233350,
+      "active_aircraft": 430,
+      "airborne": 353,
+      "p95_last_10000_ms": 2044.0,
+      "connected": true
+    },
+    {
+      "seconds": 40.44,
+      "positions": 126779,
+      "clock": 1794307273140,
+      "active_aircraft": 429,
+      "airborne": 356,
+      "p95_last_10000_ms": 2020.0,
+      "connected": true
+    },
+    {
+      "seconds": 45.458,
+      "positions": 128397,
+      "clock": 1794307333180,
+      "active_aircraft": 428,
+      "airborne": 358,
+      "p95_last_10000_ms": 2016.0,
+      "connected": true
+    },
+    {
+      "seconds": 50.473,
+      "positions": 129478,
+      "clock": 1794307373230,
+      "active_aircraft": 429,
+      "airborne": 354,
+      "p95_last_10000_ms": 2012.0,
+      "connected": true
+    },
+    {
+      "seconds": 55.489,
+      "positions": 131051,
+      "clock": 1794307433250,
+      "active_aircraft": 436,
+      "airborne": 357,
+      "p95_last_10000_ms": 2008.0,
+      "connected": true
+    },
+    {
+      "seconds": 60.505,
+      "positions": 132126,
+      "clock": 1794307473260,
+      "active_aircraft": 435,
+      "airborne": 361,
+      "p95_last_10000_ms": 2007.0,
+      "connected": true
+    },
+    {
+      "seconds": 65.526,
+      "positions": 133756,
+      "clock": 1794307533240,
+      "active_aircraft": 434,
+      "airborne": 359,
+      "p95_last_10000_ms": 2012.0,
+      "connected": true
+    },
+    {
+      "seconds": 70.547,
+      "positions": 134820,
+      "clock": 1794307573100,
+      "active_aircraft": 432,
+      "airborne": 355,
+      "p95_last_10000_ms": 2003.0,
+      "connected": true
+    },
+    {
+      "seconds": 75.569,
+      "positions": 136412,
+      "clock": 1794307633180,
+      "active_aircraft": 432,
+      "airborne": 362,
+      "p95_last_10000_ms": 2002.0,
+      "connected": true
+    },
+    {
+      "seconds": 80.585,
+      "positions": 137476,
+      "clock": 1794307673200,
+      "active_aircraft": 433,
+      "airborne": 362,
+      "p95_last_10000_ms": 2004.0,
+      "connected": true
+    },
+    {
+      "seconds": 85.62,
+      "positions": 139079,
+      "clock": 1794307733160,
+      "active_aircraft": 440,
+      "airborne": 366,
+      "p95_last_10000_ms": 2002.0,
+      "connected": true
+    },
+    {
+      "seconds": 90.648,
+      "positions": 140153,
+      "clock": 1794307773080,
+      "active_aircraft": 436,
+      "airborne": 363,
+      "p95_last_10000_ms": 2005.0,
+      "connected": true
+    },
+    {
+      "seconds": 95.661,
+      "positions": 141735,
+      "clock": 1794307833190,
+      "active_aircraft": 432,
+      "airborne": 363,
+      "p95_last_10000_ms": 2004.0,
+      "connected": true
+    },
+    {
+      "seconds": 100.697,
+      "positions": 142778,
+      "clock": 1794307873230,
+      "active_aircraft": 432,
+      "airborne": 361,
+      "p95_last_10000_ms": 2011.0,
+      "connected": true
+    },
+    {
+      "seconds": 105.711,
+      "positions": 144322,
+      "clock": 1794307933270,
+      "active_aircraft": 432,
+      "airborne": 359,
+      "p95_last_10000_ms": 2009.0,
+      "connected": true
+    },
+    {
+      "seconds": 110.738,
+      "positions": 145366,
+      "clock": 1794307973280,
+      "active_aircraft": 435,
+      "airborne": 362,
+      "p95_last_10000_ms": 2011.0,
+      "connected": true
+    },
+    {
+      "seconds": 115.761,
+      "positions": 146905,
+      "clock": 1794308033120,
+      "active_aircraft": 433,
+      "airborne": 362,
+      "p95_last_10000_ms": 2006.0,
+      "connected": true
+    },
+    {
+      "seconds": 120.781,
+      "positions": 147944,
+      "clock": 1794308073170,
+      "active_aircraft": 425,
+      "airborne": 361,
+      "p95_last_10000_ms": 2014.0,
+      "connected": true
+    },
+    {
+      "seconds": 125.811,
+      "positions": 149531,
+      "clock": 1794308133200,
+      "active_aircraft": 425,
+      "airborne": 359,
+      "p95_last_10000_ms": 2021.0,
+      "connected": true
+    },
+    {
+      "seconds": 130.841,
+      "positions": 150594,
+      "clock": 1794308173180,
+      "active_aircraft": 426,
+      "airborne": 357,
+      "p95_last_10000_ms": 2018.0,
+      "connected": true
+    },
+    {
+      "seconds": 135.873,
+      "positions": 152180,
+      "clock": 1794308233220,
+      "active_aircraft": 431,
+      "airborne": 358,
+      "p95_last_10000_ms": 2012.0,
+      "connected": true
+    },
+    {
+      "seconds": 140.893,
+      "positions": 153232,
+      "clock": 1794308273240,
+      "active_aircraft": 433,
+      "airborne": 366,
+      "p95_last_10000_ms": 2010.0,
+      "connected": true
+    },
+    {
+      "seconds": 145.921,
+      "positions": 154819,
+      "clock": 1794308333250,
+      "active_aircraft": 432,
+      "airborne": 364,
+      "p95_last_10000_ms": 2016.0,
+      "connected": true
+    },
+    {
+      "seconds": 150.948,
+      "positions": 155875,
+      "clock": 1794308373340,
+      "active_aircraft": 428,
+      "airborne": 358,
+      "p95_last_10000_ms": 2019.0,
+      "connected": true
+    },
+    {
+      "seconds": 155.973,
+      "positions": 157453,
+      "clock": 1794308433130,
+      "active_aircraft": 421,
+      "airborne": 353,
+      "p95_last_10000_ms": 2010.0,
+      "connected": true
+    },
+    {
+      "seconds": 161.006,
+      "positions": 158554,
+      "clock": 1794308473160,
+      "active_aircraft": 428,
+      "airborne": 352,
+      "p95_last_10000_ms": 2011.0,
+      "connected": true
+    },
+    {
+      "seconds": 166.03,
+      "positions": 160194,
+      "clock": 1794308533260,
+      "active_aircraft": 428,
+      "airborne": 354,
+      "p95_last_10000_ms": 2017.0,
+      "connected": true
+    },
+    {
+      "seconds": 171.055,
+      "positions": 161267,
+      "clock": 1794308573180,
+      "active_aircraft": 436,
+      "airborne": 359,
+      "p95_last_10000_ms": 2018.0,
+      "connected": true
+    },
+    {
+      "seconds": 176.076,
+      "positions": 162912,
+      "clock": 1794308633270,
+      "active_aircraft": 449,
+      "airborne": 364,
+      "p95_last_10000_ms": 2015.0,
+      "connected": true
+    },
+    {
+      "seconds": 181.088,
+      "positions": 164021,
+      "clock": 1794308673250,
+      "active_aircraft": 448,
+      "airborne": 363,
+      "p95_last_10000_ms": 2008.0,
+      "connected": true
+    }
+  ]
+}

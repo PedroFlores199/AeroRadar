@@ -1,0 +1,6 @@
+services:
+  dashboard:
+    environment:
+      SPRING_WEB_RESOURCES_STATIC_LOCATIONS: file:/app/static/
+    volumes:
+      - ./dashboard/src/main/resources/static:/app/static:ro

@@ -1,0 +1,158 @@
+package es.pedroflores.aero.flink;
+
+import es.pedroflores.aero.common.*;
+import java.util.*;
+import org.apache.flink.api.common.functions.OpenContext;
+import org.apache.flink.api.common.state.*;
+import org.apache.flink.streaming.api.functions.KeyedProcessFunction;
+import org.apache.flink.util.Collector;
+import org.apache.flink.util.OutputTag;
+
+public class Trajectory extends KeyedProcessFunction<String, FlightEvent, EnrichedFlight> {
+  public static final OutputTag<AirAlert> ALERTS = new OutputTag<AirAlert>("trajectory-alerts") {};
+  private transient ValueState<FlightEvent> previous;
+  private transient ValueState<Double> distance;
+  private transient ValueState<Long> timer;
+  private transient ValueState<Long> lastCircle;
+  private transient ListState<FlightEvent> trail;
+  private transient org.apache.flink.metrics.Counter late;
+
+  @Override
+  public void open(OpenContext context) {
+    previous =
+        getRuntimeContext()
+            .getState(new ValueStateDescriptor<>("previous-position", FlightEvent.class));
+    distance =
+        getRuntimeContext().getState(new ValueStateDescriptor<>("tracked-distance", Double.class));
+    timer = getRuntimeContext().getState(new ValueStateDescriptor<>("coverage-timer", Long.class));
+    lastCircle =
+        getRuntimeContext().getState(new ValueStateDescriptor<>("last-circle", Long.class));
+    trail =
+        getRuntimeContext()
+            .getListState(new ListStateDescriptor<>("five-minute-trajectory", FlightEvent.class));
+    late = getRuntimeContext().getMetricGroup().counter("discarded_duplicate_or_out_of_order");
+  }
+
+  @Override
+  public void processElement(FlightEvent event, Context context, Collector<EnrichedFlight> output)
+      throws Exception {
+    FlightEvent before = previous.value();
+    if (event.eventTime <= context.timerService().currentWatermark()
+        || before != null && event.eventTime <= before.eventTime) {
+      late.inc();
+      return;
+    }
+    var result = new EnrichedFlight();
+    result.position = event;
+    result.zone = zone(event);
+    result.movement = "";
+    result.measuredVerticalRateMps = event.verticalRateMps;
+    if (before != null) {
+      double seconds = (event.eventTime - before.eventTime) / 1000.;
+      double step =
+          FlightMath.distanceMeters(
+              before.latitude, before.longitude, event.latitude, event.longitude);
+      if (seconds <= 60 && step / seconds <= 400) {
+        result.segmentDistanceM = step;
+        if (result.measuredVerticalRateMps == null
+            && before.altitudeM != null
+            && event.altitudeM != null)
+          result.measuredVerticalRateMps = (event.altitudeM - before.altitudeM) / seconds;
+      }
+    }
+    result.trackedDistanceM =
+        Objects.requireNonNullElse(distance.value(), 0.) + result.segmentDistanceM;
+    distance.update(result.trackedDistanceM);
+    var airport = Airports.nearest(event.latitude, event.longitude);
+    result.nearestAirport = airport.code();
+    result.airportDistanceM = airport.distanceM();
+    if (before != null && result.airportDistanceM < 15000) {
+      if (Boolean.TRUE.equals(before.onGround) && event.airborne())
+        result.movement = "takeoff_observed";
+      else if (before.airborne() && Boolean.TRUE.equals(event.onGround))
+        result.movement = "landing_observed";
+    }
+    if (Set.of("7500", "7600", "7700").contains(Objects.toString(event.squawk, ""))
+        && (before == null || !Objects.equals(event.squawk, before.squawk)))
+      context.output(
+          ALERTS,
+          AirAlert.from(
+              event,
+              "squawk_" + event.squawk,
+              "Código "
+                  + event.squawk
+                  + " observado en la fuente; requiere comprobación independiente.",
+              event.eventTime));
+    var points = new ArrayList<FlightEvent>();
+    for (var point : trail.get())
+      if (point.eventTime >= event.eventTime - 300000) points.add(point);
+    points.add(event);
+    while (points.size() > 120) points.removeFirst();
+    if (circle(points)
+        && (lastCircle.value() == null || event.eventTime - lastCircle.value() > 300000)) {
+      context.output(
+          ALERTS,
+          AirAlert.from(
+              event,
+              "circling",
+              "Giro acumulado compatible con un círculo en menos de cinco minutos; no confirma una"
+                  + " espera operacional.",
+              event.eventTime));
+      lastCircle.update(event.eventTime);
+    }
+    trail.update(points);
+    if (timer.value() != null) context.timerService().deleteEventTimeTimer(timer.value());
+    long deadline = event.eventTime + 180000;
+    context.timerService().registerEventTimeTimer(deadline);
+    timer.update(deadline);
+    previous.update(event);
+    output.collect(result);
+  }
+
+  @Override
+  public void onTimer(long timestamp, OnTimerContext context, Collector<EnrichedFlight> output)
+      throws Exception {
+    FlightEvent last = previous.value();
+    if (last != null && last.airborne())
+      context.output(
+          ALERTS,
+          AirAlert.from(
+              last,
+              "coverage_gap",
+              "Sin nuevas posiciones durante 180 segundos de tiempo de evento; puede ser una"
+                  + " pérdida de cobertura.",
+              timestamp));
+    previous.clear();
+    distance.clear();
+    timer.clear();
+    trail.clear();
+    lastCircle.clear();
+  }
+
+  static String zone(FlightEvent event) {
+    if (event.longitude > 0.5 && event.latitude < 41) return "Baleares y entorno";
+    if (event.latitude >= 41) return "Norte";
+    return event.longitude < -5 ? "Oeste" : "Centro y sur";
+  }
+
+  static boolean circle(List<FlightEvent> points) {
+    if (points.size() < 8) return false;
+    FlightEvent first = points.getFirst(), last = points.getLast();
+    if (last.eventTime - first.eventTime < 60000
+        || last.eventTime - first.eventTime > 300000
+        || !last.airborne()
+        || FlightMath.distanceMeters(first.latitude, first.longitude, last.latitude, last.longitude)
+            > 4000) return false;
+    double net = 0, total = 0;
+    for (int i = 1; i < points.size(); i++) {
+      FlightEvent a = points.get(i - 1), b = points.get(i);
+      if (a.trackDeg == null || b.trackDeg == null || b.eventTime - a.eventTime > 45000)
+        return false;
+      double turn = FlightMath.headingChange(a.trackDeg, b.trackDeg);
+      if (Math.abs(turn) > 100) return false;
+      net += turn;
+      total += Math.abs(turn);
+    }
+    return Math.abs(net) >= 330 && total > 0 && Math.abs(net) / total >= .85;
+  }
+}

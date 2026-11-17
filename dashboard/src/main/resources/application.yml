@@ -1,0 +1,27 @@
+server:
+  address: ${BIND_ADDRESS:127.0.0.1}
+  port: ${PORT:5103}
+spring:
+  web:
+    resources:
+      cache:
+        use-last-modified: false
+        cachecontrol:
+          no-store: true
+app:
+  mode: ${MODE:replay}
+  replay-speed: ${REPLAY_SPEED:10}
+  tile-url: ${MAP_TILE_URL:https://tile.openstreetmap.org/{z}/{x}/{y}.png}
+  kafka-bootstrap: ${KAFKA_BOOTSTRAP:localhost:59092}
+  schema-registry: ${SCHEMA_REGISTRY_URL:http://localhost:58081}
+  clickhouse-url: ${CLICKHOUSE_URL:http://localhost:58123}
+  clickhouse-user: ${CLICKHOUSE_USER:radar}
+  clickhouse-password: ${CLICKHOUSE_PASSWORD:local-radar-demo}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+logging:
+  level:
+    org.apache.kafka: WARN
