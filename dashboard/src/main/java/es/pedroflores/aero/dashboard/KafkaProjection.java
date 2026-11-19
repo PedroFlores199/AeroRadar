@@ -68,7 +68,7 @@ public class KafkaProjection {
       } catch (Exception exception) {
         state.connected(false);
         LOG.warn(
-            "Projection unavailable: {}: {}",
+            "Proyección no disponible: {}: {}",
             exception.getClass().getSimpleName(),
             exception.getMessage());
         try {

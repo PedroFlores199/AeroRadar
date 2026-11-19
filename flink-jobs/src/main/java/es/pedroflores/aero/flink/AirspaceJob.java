@@ -134,7 +134,7 @@ public final class AirspaceJob {
 
     public FlightEvent deserialize(byte[] bytes) throws IOException {
       var event = codec.readPosition(bytes);
-      if (!event.valid()) throw new IOException("Invalid position schema content");
+      if (!event.valid()) throw new IOException("Posición no válida en flight-positions");
       return event;
     }
 
