@@ -122,6 +122,25 @@ El adaptador OpenSky permanece apagado por defecto. Consulta estados dentro del 
 
 Para usarlo, revisa primero sus condiciones de uso y activa el archivo [compose.live.yaml](compose.live.yaml) en un proyecto de Docker distinto, con las variables de [.env.example](.env.example). Las condiciones de OpenSky difieren de las de ADSB.lol: no se publican sus capturas ni se utilizan en el GIF o el vídeo de este repositorio.
 
+## Regenerar los datos
+
+El día preparado sale de la captura pública de ADSB.lol, partida en dos trozos de un tar de 2,0 y 1,69 GB. `scripts/import_history.py` los lee en streaming, sin descomprimirlos en disco: recorta el área, se queda con el primer punto de cada intervalo de 10 s por aeronave, pasa las unidades al SI, ordena por instante y escribe el replay con su manifiesto y su SHA-256.
+
+```bash
+release=https://github.com/adsblol/globe_history_2026/releases/download/v2026.11.10-planes-readsb-prod-0
+curl -LO "$release/v2026.11.10-planes-readsb-prod-0.tar.aa"
+curl -LO "$release/v2026.11.10-planes-readsb-prod-0.tar.ab"
+python3 scripts/import_history.py v2026.11.10-planes-readsb-prod-0.tar.aa \
+  v2026.11.10-planes-readsb-prod-0.tar.ab --output data/replay/2026-11-10.jsonl.gz
+```
+
+El catálogo de aeropuertos, con la elevación de cada uno, se regenera desde el CSV de OurAirports:
+
+```bash
+curl -LO https://davidmegginson.github.io/ourairports-data/airports.csv
+python3 scripts/build_airports.py airports.csv
+```
+
 ## Fuentes y licencias
 
 El código está bajo MIT. La base derivada de posiciones se ofrece bajo **ODbL 1.0** y contiene información de [ADSB.lol](https://adsb.lol/), obtenida de su [captura del 10/11/2026](https://github.com/adsblol/globe_history_2026/releases/tag/v2026.11.10-planes-readsb-prod-0). Se conserva el primer punto observado de cada intervalo de diez segundos, sin interpolación; se excluyen nombres de propietarios y matrículas. [Manifiesto y SHA-256](data/replay/2026-11-10.jsonl.manifest.json).
