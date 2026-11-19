@@ -95,33 +95,42 @@ public class KafkaProjection {
         var records = consumer.poll(Duration.ofMillis(500));
         state.connected(true);
         if (records.isEmpty()) continue;
-        var positions = new ArrayList<Map<String, Object>>();
-        var alerts = new ArrayList<Map<String, Object>>();
-        var windows = new ArrayList<Map<String, Object>>();
-        var projected = new ArrayList<EnrichedFlight>();
-        var noticed = new ArrayList<AirAlert>();
-        long received = System.currentTimeMillis();
-        for (var record : records) {
-          if (record.topic().equals("flight-enriched")) {
-            var event = RegistryCodec.JSON.readValue(record.value(), EnrichedFlight.class);
-            positions.add(ClickHouseRows.position(event, received));
-            projected.add(event);
-          } else if (record.topic().equals("flight-alerts")) {
-            var alert = codec.readAlert(record.value());
-            alerts.add(ClickHouseRows.alert(alert, received));
-            noticed.add(alert);
-          } else {
-            var window = RegistryCodec.JSON.readTree(record.value());
-            windows.add(ClickHouseRows.window(window, received));
-          }
-        }
-        store.insert("positions", positions);
-        store.insert("alerts", alerts);
-        store.insert("windows", windows);
-        projected.forEach(state::position);
-        noticed.forEach(state::alert);
+        project(records, codec, System.currentTimeMillis());
         consumer.commitSync();
       }
     }
+  }
+
+  /**
+   * Inserta el lote en ClickHouse y, solo si se han insertado las tres tablas, actualiza el mapa.
+   * Los offsets se confirman después: si algo falla, el lote entero se vuelve a leer y las claves
+   * de ReplacingMergeTree absorben lo que ya se hubiera insertado (at-least-once).
+   */
+  void project(Iterable<ConsumerRecord<byte[], byte[]>> records, RegistryCodec codec, long received)
+      throws Exception {
+    var positions = new ArrayList<Map<String, Object>>();
+    var alerts = new ArrayList<Map<String, Object>>();
+    var windows = new ArrayList<Map<String, Object>>();
+    var projected = new ArrayList<EnrichedFlight>();
+    var noticed = new ArrayList<AirAlert>();
+    for (var record : records) {
+      if (record.topic().equals("flight-enriched")) {
+        var event = RegistryCodec.JSON.readValue(record.value(), EnrichedFlight.class);
+        positions.add(ClickHouseRows.position(event, received));
+        projected.add(event);
+      } else if (record.topic().equals("flight-alerts")) {
+        var alert = codec.readAlert(record.value());
+        alerts.add(ClickHouseRows.alert(alert, received));
+        noticed.add(alert);
+      } else {
+        var window = RegistryCodec.JSON.readTree(record.value());
+        windows.add(ClickHouseRows.window(window, received));
+      }
+    }
+    store.insert("positions", positions);
+    store.insert("alerts", alerts);
+    store.insert("windows", windows);
+    projected.forEach(state::position);
+    noticed.forEach(state::alert);
   }
 }
