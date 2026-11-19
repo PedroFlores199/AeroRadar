@@ -1,9 +1,10 @@
 {
   "url": "https://ourairports.com/data/",
   "csv_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-  "source_sha256": "9d6a27f0a3067364cd92ea49589c3f515d0330c3aa5ff30e98b007cbfabd05df",
-  "retrieved": "2026-11-17",
+  "source_sha256": "73b5022692ba9739ba61b66e1f82ea1410597991c64a9274c5d40e3753b72664",
+  "retrieved": "2026-11-19",
   "selected": 69,
   "selection": "Large/medium airports in ES/PT within 35..44N, -10..5E; proximity is not origin or destination.",
+  "fields": "code = IATA code, or OurAirports ident when missing; elevationM = elevation_ft x 0.3048, rounded to 0.1 m.",
   "license": "Public domain per OurAirports data page"
 }

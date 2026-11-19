@@ -2,14 +2,30 @@ package es.pedroflores.aero.common;
 
 import java.util.*;
 
+/** Catálogo de aeropuertos de OurAirports generado con {@code scripts/build_airports.py}. */
 public final class Airports {
   private static final List<Airport> VALUES = load();
 
   private Airports() {}
 
-  public record Airport(String code, String name, double latitude, double longitude) {}
+  /** Aeropuerto del catálogo; {@code elevationM} es su elevación sobre el nivel del mar. */
+  public record Airport(
+      String code, String name, double latitude, double longitude, double elevationM) {}
 
-  public record Nearby(String code, double distanceM) {}
+  /** Aeropuerto del catálogo más próximo a un punto y su distancia en metros. */
+  public record Nearby(Airport airport, double distanceM) {
+    public String code() {
+      return airport.code();
+    }
+
+    /**
+     * Altura sobre la elevación del aeropuerto. La altitud ADS-B es barométrica, referida al nivel
+     * del mar, así que sin restar la elevación un avión en la pista de Madrid parece ir a 600 m.
+     */
+    public Double heightAboveM(Double altitudeM) {
+      return altitudeM == null ? null : altitudeM - airport.elevationM();
+    }
+  }
 
   private static List<Airport> load() {
     try (var input = Airports.class.getResourceAsStream("/airports.json")) {
@@ -34,6 +50,6 @@ public final class Airports {
         best = airport;
       }
     }
-    return new Nearby(Objects.requireNonNull(best).code(), distance);
+    return new Nearby(Objects.requireNonNull(best), distance);
   }
 }

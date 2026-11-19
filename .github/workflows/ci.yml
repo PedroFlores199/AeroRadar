@@ -23,3 +23,10 @@ jobs:
         with:
           name: validation
           path: '**/target/surefire-reports/*.xml'
+  scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s scripts/tests -t scripts -v

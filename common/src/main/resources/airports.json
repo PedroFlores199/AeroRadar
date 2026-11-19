@@ -3,414 +3,483 @@
     "code": "ES-0109",
     "name": "Folgueroles Airfield",
     "latitude": 41.9527,
-    "longitude": 2.3072
+    "longitude": 2.3072,
+    "elevationM": 509.0
   },
   {
     "code": "MLN",
     "name": "Melilla Airport",
     "latitude": 35.2798,
-    "longitude": -2.95626
+    "longitude": -2.95626,
+    "elevationM": 47.5
   },
   {
     "code": "ABC",
     "name": "Albacete Airport / Los Llanos Air Base",
     "latitude": 38.948502,
-    "longitude": -1.86352
+    "longitude": -1.86352,
+    "elevationM": 701.6
   },
   {
     "code": "ALC",
     "name": "Alicante-Elche Miguel Hernández Airport",
     "latitude": 38.2822,
-    "longitude": -0.558156
+    "longitude": -0.558156,
+    "elevationM": 43.3
   },
   {
     "code": "LEI",
     "name": "Almería Airport",
     "latitude": 36.843899,
-    "longitude": -2.3701
+    "longitude": -2.3701,
+    "elevationM": 21.3
   },
   {
     "code": "OVD",
     "name": "Asturias Airport",
     "latitude": 43.563599,
-    "longitude": -6.03462
+    "longitude": -6.03462,
+    "elevationM": 126.8
   },
   {
     "code": "ODB",
     "name": "Córdoba Airport",
     "latitude": 37.841999,
-    "longitude": -4.84888
+    "longitude": -4.84888,
+    "elevationM": 90.5
   },
   {
     "code": "BIO",
     "name": "Bilbao Airport",
     "latitude": 43.301102,
-    "longitude": -2.91061
+    "longitude": -2.91061,
+    "elevationM": 42.1
   },
   {
     "code": "RGS",
     "name": "Burgos Airport",
     "latitude": 42.357601,
-    "longitude": -3.62076
+    "longitude": -3.62076,
+    "elevationM": 902.8
   },
   {
     "code": "BCN",
     "name": "Josep Tarradellas Barcelona-El Prat Airport",
     "latitude": 41.2971,
-    "longitude": 2.07846
+    "longitude": 2.07846,
+    "elevationM": 3.7
   },
   {
     "code": "BJZ",
     "name": "Badajoz Airport",
     "latitude": 38.8913,
-    "longitude": -6.82133
+    "longitude": -6.82133,
+    "elevationM": 185.6
   },
   {
     "code": "CDT",
     "name": "Castellón-Costa Azahar Airport",
     "latitude": 40.213889,
-    "longitude": 0.073333
+    "longitude": 0.073333,
+    "elevationM": 360.3
   },
   {
     "code": "LCG",
     "name": "A Coruña Airport",
     "latitude": 43.302101,
-    "longitude": -8.37726
+    "longitude": -8.37726,
+    "elevationM": 99.4
   },
   {
     "code": "LECU",
     "name": "Madrid-Cuatro Vientos Airport",
     "latitude": 40.370701,
-    "longitude": -3.78514
+    "longitude": -3.78514,
+    "elevationM": 691.6
   },
   {
     "code": "ILD",
     "name": "Lleida-Alguaire Airport",
     "latitude": 41.728185,
-    "longitude": 0.535023
+    "longitude": 0.535023,
+    "elevationM": 351.1
   },
   {
     "code": "LEGA",
     "name": "Armilla Air Base",
     "latitude": 37.133202,
-    "longitude": -3.63569
+    "longitude": -3.63569,
+    "elevationM": 700.1
   },
   {
     "code": "GRO",
     "name": "Girona-Costa Brava Airport",
     "latitude": 41.904639,
-    "longitude": 2.761774
+    "longitude": 2.761774,
+    "elevationM": 142.6
   },
   {
     "code": "GRX",
     "name": "F.G.L. Airport Granada-Jaén Airport",
     "latitude": 37.188702,
-    "longitude": -3.77736
+    "longitude": -3.77736,
+    "elevationM": 566.9
   },
   {
     "code": "LEGT",
     "name": "Getafe Air Base",
     "latitude": 40.294102,
-    "longitude": -3.72383
+    "longitude": -3.72383,
+    "elevationM": 620.0
   },
   {
     "code": "IBZ",
     "name": "Ibiza Airport",
     "latitude": 38.872898,
-    "longitude": 1.37312
+    "longitude": 1.37312,
+    "elevationM": 7.3
   },
   {
     "code": "XRY",
     "name": "Jerez Airport",
     "latitude": 36.744598,
-    "longitude": -6.06011
+    "longitude": -6.06011,
+    "elevationM": 28.3
   },
   {
     "code": "LELC",
     "name": "San Javier Airport",
     "latitude": 37.775002,
-    "longitude": -0.812389
+    "longitude": -0.812389,
+    "elevationM": 3.4
   },
   {
     "code": "LEN",
     "name": "León Airport",
     "latitude": 42.590709,
-    "longitude": -5.653406
+    "longitude": -5.653406,
+    "elevationM": 916.2
   },
   {
     "code": "RJL",
     "name": "Logroño-Agoncillo Airport",
     "latitude": 42.460953,
-    "longitude": -2.322235
+    "longitude": -2.322235,
+    "elevationM": 353.9
   },
   {
     "code": "MAD",
     "name": "Adolfo Suárez Madrid–Barajas Airport",
     "latitude": 40.493407,
-    "longitude": -3.572249
+    "longitude": -3.572249,
+    "elevationM": 609.0
   },
   {
     "code": "AGP",
     "name": "Málaga-Costa del Sol Airport",
     "latitude": 36.678234,
-    "longitude": -4.500208
+    "longitude": -4.500208,
+    "elevationM": 16.2
   },
   {
     "code": "MAH",
     "name": "Menorca Airport",
     "latitude": 39.862598,
-    "longitude": 4.21865
+    "longitude": 4.21865,
+    "elevationM": 92.0
   },
   {
     "code": "RMU",
     "name": "Region of Murcia International Airport",
     "latitude": 37.802852,
-    "longitude": -1.124884
+    "longitude": -1.124884,
+    "elevationM": 196.3
   },
   {
     "code": "OZP",
     "name": "Moron Air Base",
     "latitude": 37.17490005493164,
-    "longitude": -5.615940093994141
+    "longitude": -5.615940093994141,
+    "elevationM": 86.9
   },
   {
     "code": "PMI",
     "name": "Palma de Mallorca Airport",
     "latitude": 39.551701,
-    "longitude": 2.73881
+    "longitude": 2.73881,
+    "elevationM": 8.2
   },
   {
     "code": "PNA",
     "name": "Pamplona Airport",
     "latitude": 42.77,
-    "longitude": -1.64633
+    "longitude": -1.64633,
+    "elevationM": 458.4
   },
   {
     "code": "LERI",
     "name": "Alcantarilla Air Base",
     "latitude": 37.951099,
-    "longitude": -1.23032
+    "longitude": -1.23032,
+    "elevationM": 76.2
   },
   {
     "code": "CQM",
     "name": "Ciudad Real International Airport",
     "latitude": 38.856479,
-    "longitude": -3.969944
+    "longitude": -3.969944,
+    "elevationM": 646.2
   },
   {
     "code": "REU",
     "name": "Reus Airport",
     "latitude": 41.147509,
-    "longitude": 1.168354
+    "longitude": 1.168354,
+    "elevationM": 71.0
   },
   {
     "code": "ROZ",
     "name": "Rota Naval Station Airport",
     "latitude": 36.645198822,
-    "longitude": -6.34946012497
+    "longitude": -6.34946012497,
+    "elevationM": 26.2
   },
   {
     "code": "SLM",
     "name": "Salamanca Airport",
     "latitude": 40.952099,
-    "longitude": -5.50199
+    "longitude": -5.50199,
+    "elevationM": 791.0
   },
   {
     "code": "EAS",
     "name": "San Sebastián Airport",
     "latitude": 43.356499,
-    "longitude": -1.79061
+    "longitude": -1.79061,
+    "elevationM": 4.9
   },
   {
     "code": "SCQ",
     "name": "Santiago-Rosalía de Castro Airport",
     "latitude": 42.896301,
-    "longitude": -8.41514
+    "longitude": -8.41514,
+    "elevationM": 369.7
   },
   {
     "code": "LEU",
     "name": "Pirineus - la Seu d'Urgel Airport",
     "latitude": 42.3386,
-    "longitude": 1.40917
+    "longitude": 1.40917,
+    "elevationM": 800.1
   },
   {
     "code": "TEV",
     "name": "Teruel Airport",
     "latitude": 40.410269,
-    "longitude": -1.217366
+    "longitude": -1.217366,
+    "elevationM": 1030.2
   },
   {
     "code": "TOJ",
     "name": "Madrid–Torrejón Airport / Torrejón Air Base",
     "latitude": 40.487875,
-    "longitude": -3.456808
+    "longitude": -3.456808,
+    "elevationM": 617.5
   },
   {
     "code": "VLC",
     "name": "Valencia Airport",
     "latitude": 39.489162,
-    "longitude": -0.480961
+    "longitude": -0.480961,
+    "elevationM": 73.2
   },
   {
     "code": "VLL",
     "name": "Valladolid Airport",
     "latitude": 41.7061,
-    "longitude": -4.85194
+    "longitude": -4.85194,
+    "elevationM": 846.1
   },
   {
     "code": "VIT",
     "name": "Vitoria Airport",
     "latitude": 42.882801,
-    "longitude": -2.72447
+    "longitude": -2.72447,
+    "elevationM": 512.7
   },
   {
     "code": "VGO",
     "name": "Vigo Airport",
     "latitude": 42.2318,
-    "longitude": -8.62677
+    "longitude": -8.62677,
+    "elevationM": 260.9
   },
   {
     "code": "SDR",
     "name": "Seve Ballesteros-Santander Airport",
     "latitude": 43.427101,
-    "longitude": -3.82001
+    "longitude": -3.82001,
+    "elevationM": 4.9
   },
   {
     "code": "ZAZ",
     "name": "Zaragoza Airport",
     "latitude": 41.666199,
-    "longitude": -1.04155
+    "longitude": -1.04155,
+    "elevationM": 263.0
   },
   {
     "code": "SVQ",
     "name": "Seville Airport",
     "latitude": 37.417999,
-    "longitude": -5.89311
+    "longitude": -5.89311,
+    "elevationM": 34.1
   },
   {
     "code": "LPAR",
     "name": "Alverca Air Base",
     "latitude": 38.883301,
-    "longitude": -9.0301
+    "longitude": -9.0301,
+    "elevationM": 3.4
   },
   {
     "code": "BGC",
     "name": "Bragança Airport",
     "latitude": 41.8578,
-    "longitude": -6.70713
+    "longitude": -6.70713,
+    "elevationM": 683.1
   },
   {
     "code": "BYJ",
     "name": "Beja Airport / Airbase",
     "latitude": 38.078899,
-    "longitude": -7.9324
+    "longitude": -7.9324,
+    "elevationM": 193.9
   },
   {
     "code": "LPBR",
     "name": "Braga Municipal Aerodrome",
     "latitude": 41.587,
-    "longitude": -8.445189
+    "longitude": -8.445189,
+    "elevationM": 75.3
   },
   {
     "code": "LPCB",
     "name": "Aerodromo de Castelo Branco",
     "latitude": 39.844528,
-    "longitude": -7.439875
+    "longitude": -7.439875,
+    "elevationM": 396.2
   },
   {
     "code": "LPCO",
     "name": "Aerodromo Municipal de Coimbra",
     "latitude": 40.158758,
-    "longitude": -8.470815
+    "longitude": -8.470815,
+    "elevationM": 178.9
   },
   {
     "code": "CAT",
     "name": "Cascais Airport",
     "latitude": 38.724998,
-    "longitude": -9.35523
+    "longitude": -9.35523,
+    "elevationM": 99.1
   },
   {
     "code": "LPEV",
     "name": "Évora Airfield",
     "latitude": 38.533501,
-    "longitude": -7.88964
+    "longitude": -7.88964,
+    "elevationM": 246.0
   },
   {
     "code": "FAO",
     "name": "Faro - Gago Coutinho International Airport",
     "latitude": 37.015909,
-    "longitude": -7.970939
+    "longitude": -7.970939,
+    "elevationM": 7.3
   },
   {
     "code": "LPMR",
     "name": "Monte Real Air Base",
     "latitude": 39.828335,
-    "longitude": -8.8875
+    "longitude": -8.8875,
+    "elevationM": 57.0
   },
   {
     "code": "LPMT",
     "name": "Montijo Air Base",
     "latitude": 38.70929,
-    "longitude": -9.03368
+    "longitude": -9.03368,
+    "elevationM": 14.0
   },
   {
     "code": "LPOV",
     "name": "Ovar Air Base",
     "latitude": 40.915901,
-    "longitude": -8.64592
+    "longitude": -8.64592,
+    "elevationM": 17.1
   },
   {
     "code": "PRM",
     "name": "Portimão Airport",
     "latitude": 37.1493,
-    "longitude": -8.58396
+    "longitude": -8.58396,
+    "elevationM": 1.5
   },
   {
     "code": "OPO",
     "name": "Francisco de Sá Carneiro Airport",
     "latitude": 41.2481002808,
-    "longitude": -8.68138980865
+    "longitude": -8.68138980865,
+    "elevationM": 69.5
   },
   {
     "code": "LIS",
     "name": "Lisbon Humberto Delgado Airport",
     "latitude": 38.7813,
-    "longitude": -9.13592
+    "longitude": -9.13592,
+    "elevationM": 114.0
   },
   {
     "code": "LPSO",
     "name": "Aeródromo Municipal de Ponte de Sor",
     "latitude": 39.211545,
-    "longitude": -8.057787
+    "longitude": -8.057787,
+    "elevationM": 118.9
   },
   {
     "code": "LPST",
     "name": "Sintra Air Base",
     "latitude": 38.8311,
-    "longitude": -9.33955
+    "longitude": -9.33955,
+    "elevationM": 134.1
   },
   {
     "code": "LPTN",
     "name": "Tancos Airbase",
     "latitude": 39.475101,
-    "longitude": -8.36458
+    "longitude": -8.36458,
+    "elevationM": 81.1
   },
   {
     "code": "LPVL",
     "name": "Vilar de Luz Airfield",
     "latitude": 41.27729,
-    "longitude": -8.516209
+    "longitude": -8.516209,
+    "elevationM": 232.3
   },
   {
     "code": "VRL",
     "name": "Vila Real Airport",
     "latitude": 41.2743,
-    "longitude": -7.72047
+    "longitude": -7.72047,
+    "elevationM": 550.2
   },
   {
     "code": "VSE",
     "name": "Aerodromo Goncalves Lobato (Viseu Airport)",
     "latitude": 40.725498,
-    "longitude": -7.88899
+    "longitude": -7.88899,
+    "elevationM": 627.9
   }
 ]

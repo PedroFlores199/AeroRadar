@@ -58,7 +58,7 @@ flowchart LR
 | `common/` | Contratos Avro, framing compatible con Schema Registry, geometría y catálogo de aeropuertos. |
 | `data/replay/` | Día abierto preparado, procedencia, huella y licencia de la base derivada. |
 | `clickhouse/` | Tablas, usuario de demostración y límites de recursos. |
-| `scripts/` | Preparación de datos y restauración de checkpoints al arrancar Flink. |
+| `scripts/` | Preparación de datos, catálogo de aeropuertos y restauración de checkpoints al arrancar Flink. |
 
 Elegí Flink por su combinación de DataStream, estado por clave, temporizadores en tiempo de evento y CEP. Encaja con reglas que dependen de la secuencia de observaciones de cada aeronave y permite probar el estado con el test harness. Kafka separa la captura del cálculo y del almacén; ClickHouse facilita consultas analíticas sobre lo observado.
 
@@ -73,7 +73,7 @@ Elegí Flink por su combinación de DataStream, estado por clave, temporizadores
 | Distancia | Suma geográfica del tramo observado. Un hueco prolongado reinicia el tramo; no equivale a distancia total del vuelo. |
 | Ventanas de un minuto | Aeronaves distintas en vuelo por zona y transiciones observadas tierra/vuelo a menos de 15 km de un aeropuerto del catálogo. Se muestran ventanas cerradas. |
 
-El catálogo contiene 69 aeropuertos grandes y medianos de España y Portugal dentro del área. «Próximo del catálogo» no significa el aeropuerto más próximo de todos los existentes, ni identifica origen o destino. Los datos no incluyen horarios ni itinerarios, por lo que **no se fabrican rutas, desvíos ni retrasos estimados**. El área también incluye zonas vecinas de Francia y Marruecos, y no incluye Canarias.
+El catálogo contiene 69 aeropuertos grandes y medianos de España y Portugal dentro del área, con su elevación; se genera desde OurAirports con `scripts/build_airports.py`. «Próximo del catálogo» no significa el aeropuerto más próximo de todos los existentes, ni identifica origen o destino. Los datos no incluyen horarios ni itinerarios, por lo que **no se fabrican rutas, desvíos ni retrasos estimados**. El área también incluye zonas vecinas de Francia y Marruecos, y no incluye Canarias.
 
 ## Resultados medidos en este ordenador
 
