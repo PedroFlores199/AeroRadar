@@ -105,9 +105,16 @@ Es una instalación de demostración, con un broker, sin alta disponibilidad ni 
 
 ```bash
 mvn --batch-mode verify
+python3 -m unittest discover -s scripts/tests -t scripts
 ```
 
-Java 21 y Maven 3.9: **17 pruebas**, incluyendo serialización Avro y evolución de esquema, geometría, límites de reproducción, parser OpenSky, test harness de trayectorias con restauración de estado y una ejecución local real de Flink CEP. GitHub Actions valida los tests y las tres imágenes de servicio. [Detalles de validación](docs/validation.md).
+Java 21 y Maven 3.9: **37 pruebas** de Java, incluyendo serialización Avro y evolución de esquema, geometría, catálogo de aeropuertos con su elevación, límites de reproducción, parser OpenSky, test harness de trayectorias con restauración de estado, un despegue y un aterrizaje reales de El Prat, ejecuciones locales reales de Flink CEP y de las ventanas de un minuto, `uid` de todos los operadores, filas de ClickHouse comparadas con `init.sql` y la proyección contra servicios simulados. Python: **12 pruebas** de los scripts de datos y de medida. GitHub Actions valida los tests y las tres imágenes de servicio. [Detalles de validación](docs/validation.md).
+
+La prueba de extremo a extremo levanta el compose entero en un proyecto aparte, reproduce 20.000 posiciones reales desde las 07:30 a 100× y comprueba, contra el propio fichero del replay, que ClickHouse y la API tienen todas las posiciones, aeronaves y el periodo esperados; también que hay despegues o aterrizajes en aeropuertos a nivel del mar, que el mapa y las trazas responden y que Flink completa checkpoints. Necesita Docker con unos 8 GB libres y borra el proyecto al acabar. También se puede lanzar a mano desde GitHub Actions («End-to-end replay with Docker Compose»).
+
+```bash
+python3 scripts/e2e.py
+```
 
 El adaptador OpenSky permanece apagado por defecto. Consulta estados dentro del área, conserva los instantes de posición, evita repetir posiciones y respeta respuestas 429 con espera. El modo anónimo tiene una cuota reducida; OAuth se configura solo mediante variables de entorno, nunca con claves en el código. Su autenticación con credenciales de cuenta no forma parte de las pruebas publicadas.
 
