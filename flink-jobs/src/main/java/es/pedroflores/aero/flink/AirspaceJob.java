@@ -11,17 +11,19 @@ import org.apache.flink.connector.base.DeliveryGuarantee;
 import org.apache.flink.connector.kafka.sink.*;
 import org.apache.flink.connector.kafka.source.KafkaSource;
 import org.apache.flink.connector.kafka.source.enumerator.initializer.OffsetsInitializer;
+import org.apache.flink.streaming.api.datastream.DataStream;
+import org.apache.flink.streaming.api.datastream.SingleOutputStreamOperator;
 import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
 import org.apache.flink.streaming.api.windowing.assigners.TumblingEventTimeWindows;
 import org.apache.kafka.clients.producer.ProducerRecord;
 
 public final class AirspaceJob {
   /**
-   * Caducidad de las transacciones de las salidas a Kafka: el máximo que admite el broker
-   * ({@code KAFKA_TRANSACTION_MAX_TIMEOUT_MS} en compose.yaml, 15 min). Flink precompromete la
-   * transacción en el checkpoint y la confirma al completarlo; si el job está caído más tiempo que
-   * esto entre los dos pasos, Kafka la aborta y esas salidas se pierden. Con 60 s bastaba con que
-   * recrear el JobManager tardara un minuto.
+   * Caducidad de las transacciones de las salidas a Kafka: 15 min, el máximo que admite el broker
+   * (KAFKA_TRANSACTION_MAX_TIMEOUT_MS en compose.yaml). Flink precompromete la transacción en el
+   * checkpoint y la confirma al completarlo; si el job está caído más tiempo que esto entre los dos
+   * pasos, Kafka la aborta y esas salidas se pierden. Con 60 s bastaba con que recrear el
+   * JobManager tardara un minuto.
    */
   static final long TRANSACTION_TIMEOUT_MS = 900_000;
 
@@ -99,14 +101,17 @@ public final class AirspaceJob {
                 .setProperty("transaction.timeout.ms", String.valueOf(TRANSACTION_TIMEOUT_MS))
                 .build())
         .uid("alert-sink");
-    tracked
+    minuteWindows(tracked).sinkTo(strings("flight-windows", "windows")).uid("windows-sink");
+  }
+
+  /** Ventanas fijas de un minuto de tiempo de evento por zona. */
+  static SingleOutputStreamOperator<String> minuteWindows(DataStream<EnrichedFlight> tracked) {
+    return tracked
         .keyBy(event -> event.zone)
         .window(TumblingEventTimeWindows.of(Duration.ofMinutes(1)))
         .process(new MinuteWindows())
         .name("One-minute observed traffic")
-        .uid("minute-windows")
-        .sinkTo(strings("flight-windows", "windows"))
-        .uid("windows-sink");
+        .uid("minute-windows");
   }
 
   private static KafkaSink<String> strings(String topic, String prefix) {
