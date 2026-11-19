@@ -16,6 +16,15 @@ import org.apache.flink.streaming.api.windowing.assigners.TumblingEventTimeWindo
 import org.apache.kafka.clients.producer.ProducerRecord;
 
 public final class AirspaceJob {
+  /**
+   * Caducidad de las transacciones de las salidas a Kafka: el máximo que admite el broker
+   * ({@code KAFKA_TRANSACTION_MAX_TIMEOUT_MS} en compose.yaml, 15 min). Flink precompromete la
+   * transacción en el checkpoint y la confirma al completarlo; si el job está caído más tiempo que
+   * esto entre los dos pasos, Kafka la aborta y esas salidas se pierden. Con 60 s bastaba con que
+   * recrear el JobManager tardara un minuto.
+   */
+  static final long TRANSACTION_TIMEOUT_MS = 900_000;
+
   private static String env(String key, String fallback) {
     return System.getenv().getOrDefault(key, fallback);
   }
@@ -87,7 +96,7 @@ public final class AirspaceJob {
                 .setRecordSerializer(new Alerts())
                 .setDeliveryGuarantee(DeliveryGuarantee.EXACTLY_ONCE)
                 .setTransactionalIdPrefix("aeroradar-alerts-v1-")
-                .setProperty("transaction.timeout.ms", "60000")
+                .setProperty("transaction.timeout.ms", String.valueOf(TRANSACTION_TIMEOUT_MS))
                 .build())
         .uid("alert-sink");
     tracked
@@ -110,7 +119,7 @@ public final class AirspaceJob {
                 .build())
         .setDeliveryGuarantee(DeliveryGuarantee.EXACTLY_ONCE)
         .setTransactionalIdPrefix("aeroradar-" + prefix + "-v1-")
-        .setProperty("transaction.timeout.ms", "60000")
+        .setProperty("transaction.timeout.ms", String.valueOf(TRANSACTION_TIMEOUT_MS))
         .build();
   }
 
