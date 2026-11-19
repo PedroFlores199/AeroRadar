@@ -1,12 +1,17 @@
 package es.pedroflores.aero.producer;
 
 import es.pedroflores.aero.common.*;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.*;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
 import org.apache.kafka.clients.admin.*;
 import org.apache.kafka.clients.producer.*;
+import org.apache.kafka.common.errors.TopicExistsException;
 import org.apache.kafka.common.serialization.*;
 
 public final class ProducerMain {
@@ -21,9 +26,8 @@ public final class ProducerMain {
           List.of("flight-positions", "flight-alerts", "flight-enriched", "flight-windows")) {
         try {
           admin.createTopics(List.of(new NewTopic(topic, 3, (short) 1))).all().get();
-        } catch (java.util.concurrent.ExecutionException exception) {
-          if (!(exception.getCause()
-              instanceof org.apache.kafka.common.errors.TopicExistsException)) throw exception;
+        } catch (ExecutionException exception) {
+          if (!(exception.getCause() instanceof TopicExistsException)) throw exception;
         }
       }
     }
@@ -43,7 +47,7 @@ public final class ProducerMain {
     try (var producer = new KafkaProducer<String, byte[]>(config)) {
       var codec = new RegistryCodec(env("SCHEMA_REGISTRY_URL", "http://localhost:58081"));
       codec.register("flight-positions-value", RegistryCodec.POSITION);
-      java.util.function.Consumer<FlightEvent> send =
+      Consumer<FlightEvent> send =
           event -> {
             if (error.get() != null)
               throw new IllegalStateException("Kafka no ha confirmado una posición", error.get());
@@ -61,8 +65,8 @@ public final class ProducerMain {
                   (metadata, exception) -> {
                     if (exception != null) error.compareAndSet(null, exception);
                   });
-            } catch (java.io.IOException exception) {
-              throw new java.io.UncheckedIOException(exception);
+            } catch (IOException exception) {
+              throw new UncheckedIOException(exception);
             }
           };
       if (env("MODE", "replay").equals("live")) {
@@ -90,7 +94,7 @@ public final class ProducerMain {
           } catch (OpenSky.RateLimited exception) {
             pause = exception.seconds;
             System.err.println("OpenSky: esperando por cuota");
-          } catch (java.io.IOException exception) {
+          } catch (IOException exception) {
             pause = Math.max(60, pause);
             System.err.println(
                 "OpenSky: consulta no disponible; se reintentará sin publicar datos incompletos");

@@ -2,6 +2,7 @@ package es.pedroflores.aero.producer;
 
 import es.pedroflores.aero.common.*;
 import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.function.Consumer;
 import java.util.zip.GZIPInputStream;
@@ -23,9 +24,7 @@ public final class Replay {
     long origin = System.nanoTime(), base = 0, count = 0, last = 0;
     try (var stream = Files.newInputStream(options.file());
         var gzip = new GZIPInputStream(stream);
-        var reader =
-            new BufferedReader(
-                new InputStreamReader(gzip, java.nio.charset.StandardCharsets.UTF_8))) {
+        var reader = new BufferedReader(new InputStreamReader(gzip, StandardCharsets.UTF_8))) {
       String line;
       while ((line = reader.readLine()) != null) {
         if (Thread.currentThread().isInterrupted()) throw new InterruptedException();
