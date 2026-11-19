@@ -34,6 +34,12 @@ class Parts(io.RawIOBase):
                 self.current = None
         return b''.join(result)
 
+    def close(self):
+        if self.current is not None:
+            self.current.close()
+            self.current = None
+        super().close()
+
 
 def number(value, multiplier=1.):
     if not isinstance(value, (int, float)) or not math.isfinite(value):
@@ -84,7 +90,7 @@ def main():
         raise ValueError('Intervalo permitido: entre 5 y 60 segundos')
     started = time.perf_counter()
     events, seen, files = [], set(), 0
-    with tarfile.open(fileobj=Parts(args.parts), mode='r|') as archive:
+    with Parts(args.parts) as parts, tarfile.open(fileobj=parts, mode='r|') as archive:
         for member in archive:
             if not member.isfile() or '/trace_full_' not in member.name or member.size > 20_000_000:
                 continue
