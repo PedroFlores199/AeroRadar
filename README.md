@@ -116,6 +116,8 @@ La prueba de extremo a extremo levanta el compose entero en un proyecto aparte, 
 python3 scripts/e2e.py
 ```
 
+Los JSON de `docs/` se pueden regenerar contra el sistema en marcha con `scripts/measure_performance.py`, `scripts/measure_recovery.py taskmanager|jobmanager` y `scripts/measure_full_day.py`, que consultan la API del dashboard, la API REST de Flink y ClickHouse. [Cómo se usa cada uno](docs/validation.md).
+
 El adaptador OpenSky permanece apagado por defecto. Consulta estados dentro del área, conserva los instantes de posición, evita repetir posiciones y respeta respuestas 429 con espera. El modo anónimo tiene una cuota reducida; OAuth se configura solo mediante variables de entorno, nunca con claves en el código. Su autenticación con credenciales de cuenta no forma parte de las pruebas publicadas.
 
 Para usarlo, revisa primero sus condiciones de uso y activa el archivo [compose.live.yaml](compose.live.yaml) en un proyecto de Docker distinto, con las variables de [.env.example](.env.example). Las condiciones de OpenSky difieren de las de ADSB.lol: no se publican sus capturas ni se utilizan en el GIF o el vídeo de este repositorio.
