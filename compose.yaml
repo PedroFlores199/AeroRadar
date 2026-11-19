@@ -16,6 +16,9 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_TRANSACTION_MAX_TIMEOUT_MS: 900000
       KAFKA_LOG_RETENTION_HOURS: 168
+      # El broker sella cada mensaje con la hora de llegada y la retención de 7 días cuenta desde
+      # ahí. Con el timestamp del productor (la hora de la observación, 10-nov) Kafka borraría el
+      # replay en cuanto cerrase cada segmento. Flink usa eventTime del propio mensaje, no este.
       KAFKA_LOG_MESSAGE_TIMESTAMP_TYPE: LogAppendTime
       KAFKA_LOG_DIRS: /var/lib/kafka/data
       KAFKA_HEAP_OPTS: -Xms256m -Xmx384m

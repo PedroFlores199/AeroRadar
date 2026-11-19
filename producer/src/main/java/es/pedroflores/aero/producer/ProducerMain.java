@@ -48,6 +48,9 @@ public final class ProducerMain {
             if (error.get() != null)
               throw new IllegalStateException("Kafka no ha confirmado una posición", error.get());
             try {
+              // El timestamp del registro es la hora de la observación, pero el broker usa
+              // LogAppendTime (compose.yaml) y lo sustituye por la de llegada: si no, la retención
+              // de 7 días borraría enseguida un replay de días pasados.
               producer.send(
                   new ProducerRecord<>(
                       "flight-positions",
