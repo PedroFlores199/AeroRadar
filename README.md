@@ -95,7 +95,7 @@ Medidas en Mac M2 Max, 32 GB, Docker Desktop con 8 GB, un broker y otros servici
 
 ## Estado, reintentos y límites
 
-Flink usa marcas de agua de cinco segundos, inactividad de treinta, checkpoints cada dos segundos y salidas transaccionales a Kafka. Al arrancar el coordinador, el script restaura el checkpoint retenido más reciente del volumen. Los identificadores de operadores son estables.
+Flink usa marcas de agua de cinco segundos, inactividad de treinta, checkpoints cada dos segundos y salidas transaccionales a Kafka. Al arrancar el coordinador, el script restaura el checkpoint retenido más reciente del volumen. Todos los operadores tienen un `uid` fijo, también el CEP, que guarda el autómata de cada avión; un test lo comprueba sobre el grafo del job. Los checkpoints anteriores a ese cambio no se pueden restaurar: si ya habías ejecutado una versión anterior, empieza con volúmenes nuevos (`docker compose down -v`).
 
 La proyección a ClickHouse admite reentregas: confirma offsets después de insertar. Sus tablas `ReplacingMergeTree` y consultas `FINAL` deduplican posiciones, señales y ventanas por claves estables. **La proyección no se presenta como exactamente una vez de extremo a extremo.** Los datos caducan siete días después de su ingesta. El mapa conserva un estado acotado y muestra tres minutos recientes según el reloj de la fuente; al terminar la reproducción mantiene la última observación.
 

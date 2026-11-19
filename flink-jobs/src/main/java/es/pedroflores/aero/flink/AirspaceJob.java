@@ -35,6 +35,12 @@ public final class AirspaceJob {
     environment.enableCheckpointing(2000);
     environment.getCheckpointConfig().setMinPauseBetweenCheckpoints(1000);
     environment.getCheckpointConfig().setCheckpointTimeout(60000);
+    pipeline(environment);
+    environment.execute("AeroRadar · event-time trajectories and CEP");
+  }
+
+  /** Monta el grafo del job. Cada operador lleva un uid fijo para poder restaurar su estado. */
+  static void pipeline(StreamExecutionEnvironment environment) {
     var source =
         KafkaSource.<FlightEvent>builder()
             .setBootstrapServers(env("KAFKA_BOOTSTRAP", "kafka:9092"))
@@ -69,6 +75,8 @@ public final class AirspaceJob {
               }
             })
         .returns(Types.STRING)
+        .name("Enriched JSON")
+        .uid("enriched-json")
         .sinkTo(strings("flight-enriched", "enriched"))
         .uid("enriched-sink");
     var alerts = tracked.getSideOutput(Trajectory.ALERTS).union(Descent.detect(tracked));
@@ -90,7 +98,6 @@ public final class AirspaceJob {
         .uid("minute-windows")
         .sinkTo(strings("flight-windows", "windows"))
         .uid("windows-sink");
-    environment.execute("AeroRadar · event-time trajectories and CEP");
   }
 
   private static KafkaSink<String> strings(String topic, String prefix) {
