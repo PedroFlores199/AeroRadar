@@ -1,5 +1,9 @@
 package es.pedroflores.aero.dashboard;
 
+import es.pedroflores.aero.common.RegistryCodec;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.time.OffsetDateTime;
 import java.util.*;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
@@ -11,6 +15,7 @@ public class RadarController {
   private final RadarState state;
   private final ClickHouseStore store;
   private final org.springframework.core.env.Environment environment;
+  private final Map<String, String> replay;
 
   public RadarController(
       RadarState state,
@@ -19,21 +24,41 @@ public class RadarController {
     this.state = state;
     this.store = store;
     this.environment = environment;
+    this.replay =
+        replay(
+            Path.of(
+                environment.getProperty(
+                    "app.replay-manifest", "data/replay/2026-11-10.jsonl.manifest.json")));
+  }
+
+  /**
+   * Día y última observación del replay, leídos de su manifiesto para que no dependan del código.
+   * Sin manifiesto (modo en vivo o fuera de Docker) no se envían y el navegador no da la
+   * reproducción por terminada.
+   */
+  static Map<String, String> replay(Path manifest) {
+    try {
+      var values = RegistryCodec.JSON.readTree(manifest.toFile());
+      return Map.of(
+          "sourceDay",
+          values.path("source_day").asText(),
+          "replayEnd",
+          OffsetDateTime.parse(values.path("last_event").asText()).toInstant().toString());
+    } catch (IOException | RuntimeException exception) {
+      return Map.of();
+    }
   }
 
   @GetMapping("/config")
   public Map<String, String> config() {
-    return Map.of(
-        "mode",
-        environment.getProperty("app.mode", "replay"),
-        "replaySpeed",
-        environment.getProperty("app.replay-speed", "10"),
-        "sourceDay",
-        "2026-11-10",
-        "replayEnd",
-        "2026-11-10T23:59:59.580Z",
+    var config = new LinkedHashMap<String, String>();
+    config.put("mode", environment.getProperty("app.mode", "replay"));
+    config.put("replaySpeed", environment.getProperty("app.replay-speed", "10"));
+    config.putAll(replay);
+    config.put(
         "tileUrl",
         environment.getProperty("app.tile-url", "https://tile.openstreetmap.org/{z}/{x}/{y}.png"));
+    return config;
   }
 
   @GetMapping("/snapshot")

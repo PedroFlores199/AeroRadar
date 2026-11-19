@@ -11,6 +11,7 @@ spring:
 app:
   mode: ${MODE:replay}
   replay-speed: ${REPLAY_SPEED:10}
+  replay-manifest: ${REPLAY_MANIFEST:data/replay/2026-11-10.jsonl.manifest.json}
   tile-url: ${MAP_TILE_URL:https://tile.openstreetmap.org/{z}/{x}/{y}.png}
   kafka-bootstrap: ${KAFKA_BOOTSTRAP:localhost:59092}
   schema-registry: ${SCHEMA_REGISTRY_URL:http://localhost:58081}

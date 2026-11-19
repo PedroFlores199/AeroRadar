@@ -125,6 +125,8 @@ services:
       SCHEMA_REGISTRY_URL: http://schema-registry:8081
       CLICKHOUSE_URL: http://clickhouse:8123
       REPLAY_SPEED: ${REPLAY_SPEED:-10}
+      REPLAY_MANIFEST: /replay/manifest.json
+    volumes: ["./data/replay/2026-11-10.jsonl.manifest.json:/replay/manifest.json:ro"]
     depends_on:
       topics: {condition: service_completed_successfully}
       clickhouse: {condition: service_healthy}
