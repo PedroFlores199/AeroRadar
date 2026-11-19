@@ -251,7 +251,7 @@ async function refreshTrack(icao) {
     if (selected !== icao) return;
     if (trace) map.removeLayer(trace);
     trace = L.polyline(
-      rows.map((value) => [value.position.latitude, value.position.longitude]),
+      rows.map((value) => [value.latitude, value.longitude]),
       { color: "#286333", weight: 2.5, opacity: 0.8 },
     ).addTo(map);
   } catch {
@@ -448,21 +448,12 @@ async function metrics() {
         },
       },
     });
-    const airports = new Map();
-    data.windows.forEach((row) => {
-      const value = JSON.parse(row.payload);
-      for (const [field, column] of [
-        ["landingsObserved", 1],
-        ["takeoffsObserved", 2],
-      ])
-        for (const [code, count] of Object.entries(value[field] || {})) {
-          if (!airports.has(code)) airports.set(code, [code, 0, 0]);
-          airports.get(code)[column] += count;
-        }
-    });
-    const rows = [...airports.values()].sort(
-      (a, b) => b[1] + b[2] - (a[1] + a[2]),
-    );
+    // ClickHouse ya devuelve la suma por aeropuerto, ordenada por movimientos.
+    const rows = data.airports.map((row) => [
+      row.airport,
+      Number(row.landings),
+      Number(row.takeoffs),
+    ]);
     $("#airport-table").replaceChildren(
       rows.length
         ? makeTable(

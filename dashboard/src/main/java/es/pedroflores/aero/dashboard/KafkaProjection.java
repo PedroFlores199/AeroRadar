@@ -14,6 +14,23 @@ import org.springframework.stereotype.Component;
 @Component
 public class KafkaProjection {
   private static final Logger LOG = LoggerFactory.getLogger(KafkaProjection.class);
+
+  /**
+   * Última posición de cada avión visto en la última media hora del reloj de la fuente, que es lo
+   * que conserva {@link RadarState}. Sin FINAL: un duplicado repite la misma fila.
+   */
+  static final String RESTORE_POSITIONS =
+      "SELECT "
+          + ClickHouseRows.POSITION_COLUMNS
+          + " FROM aero.positions"
+          + " WHERE event_time >= (SELECT max(event_time) FROM aero.positions) - INTERVAL 30 MINUTE"
+          + " ORDER BY event_time DESC LIMIT 1 BY icao LIMIT 10000";
+
+  static final String RESTORE_ALERTS =
+      "SELECT "
+          + ClickHouseRows.ALERT_COLUMNS
+          + " FROM aero.alerts FINAL ORDER BY event_time DESC LIMIT 1000";
+
   private final ClickHouseStore store;
   private final RadarState state;
   private final String brokers, registry;
@@ -42,16 +59,8 @@ public class KafkaProjection {
   void run() {
     while (running) {
       try {
-        for (var row :
-            store.select(
-                "SELECT argMax(payload,tuple(eventTime,receivedAt)) AS payload FROM aero.positions"
-                    + " GROUP BY icao ORDER BY max(eventTime) DESC LIMIT 10000"))
-          state.restored(
-              RegistryCodec.JSON.readValue(row.get("payload").asText(), EnrichedFlight.class));
-        for (var row :
-            store.select(
-                "SELECT payload FROM aero.alerts FINAL ORDER BY eventTime DESC LIMIT 1000"))
-          state.alert(RegistryCodec.JSON.readValue(row.get("payload").asText(), AirAlert.class));
+        for (var row : store.select(RESTORE_POSITIONS)) state.restored(ClickHouseRows.flight(row));
+        for (var row : store.select(RESTORE_ALERTS)) state.alert(ClickHouseRows.alert(row));
         consume();
       } catch (InterruptedException exception) {
         Thread.currentThread().interrupt();
@@ -94,51 +103,16 @@ public class KafkaProjection {
         long received = System.currentTimeMillis();
         for (var record : records) {
           if (record.topic().equals("flight-enriched")) {
-            String payload = new String(record.value(), java.nio.charset.StandardCharsets.UTF_8);
-            var event = RegistryCodec.JSON.readValue(payload, EnrichedFlight.class);
-            positions.add(
-                Map.of(
-                    "icao",
-                    event.position.icao,
-                    "eventTime",
-                    event.position.eventTime,
-                    "publishedAt",
-                    event.position.publishedAt,
-                    "receivedAt",
-                    received,
-                    "payload",
-                    payload));
+            var event = RegistryCodec.JSON.readValue(record.value(), EnrichedFlight.class);
+            positions.add(ClickHouseRows.position(event, received));
             projected.add(event);
           } else if (record.topic().equals("flight-alerts")) {
             var alert = codec.readAlert(record.value());
-            alerts.add(
-                Map.of(
-                    "id",
-                    alert.id,
-                    "type",
-                    alert.type,
-                    "icao",
-                    alert.icao,
-                    "eventTime",
-                    alert.eventTime,
-                    "receivedAt",
-                    received,
-                    "payload",
-                    RegistryCodec.JSON.writeValueAsString(alert)));
+            alerts.add(ClickHouseRows.alert(alert, received));
             noticed.add(alert);
           } else {
-            String payload = new String(record.value(), java.nio.charset.StandardCharsets.UTF_8);
-            var window = RegistryCodec.JSON.readTree(payload);
-            windows.add(
-                Map.of(
-                    "minute",
-                    window.get("minute").asLong(),
-                    "zone",
-                    window.get("zone").asText(),
-                    "receivedAt",
-                    received,
-                    "payload",
-                    payload));
+            var window = RegistryCodec.JSON.readTree(record.value());
+            windows.add(ClickHouseRows.window(window, received));
           }
         }
         store.insert("positions", positions);
