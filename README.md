@@ -71,7 +71,7 @@ Elegí Flink por su combinación de DataStream, estado por clave, temporizadores
 | Código especial | 7500, 7600 o 7700, al cambiar el código observado. Los tests verifican los tres; no se insertan emergencias ficticias en la captura. |
 | Sin nuevas posiciones | 180 segundos de tiempo de evento sin observaciones. Puede ser pérdida de cobertura, aterrizaje o salida de la zona. |
 | Distancia | Suma geográfica del tramo observado. Un hueco prolongado reinicia el tramo; no equivale a distancia total del vuelo. |
-| Ventanas de un minuto | Aeronaves distintas en vuelo por zona y transiciones observadas tierra/vuelo a menos de 15 km de un aeropuerto del catálogo. Se muestran ventanas cerradas. |
+| Ventanas de un minuto | Aeronaves distintas en vuelo por zona y transiciones observadas tierra/vuelo a menos de 15 km de un aeropuerto del catálogo. El punto en el aire tiene que ir a más de 30 m/s y a menos de 450 m sobre la elevación de ese aeropuerto: la altitud ADS-B es barométrica, sobre el nivel del mar. Se muestran ventanas cerradas. |
 
 El catálogo contiene 69 aeropuertos grandes y medianos de España y Portugal dentro del área, con su elevación; se genera desde OurAirports con `scripts/build_airports.py`. «Próximo del catálogo» no significa el aeropuerto más próximo de todos los existentes, ni identifica origen o destino. Los datos no incluyen horarios ni itinerarios, por lo que **no se fabrican rutas, desvíos ni retrasos estimados**. El área también incluye zonas vecinas de Francia y Marruecos, y no incluye Canarias.
 

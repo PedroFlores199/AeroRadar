@@ -125,6 +125,70 @@ class TrajectoryTest {
     assertFalse(Trajectory.circle(points));
   }
 
+  @Test
+  void real_takeoff_and_landing_at_sea_level_barcelona_are_detected() throws Exception {
+    // Dos movimientos reales de El Prat (3,7 m) tomados del replay de ADSB.lol (ODbL). Con la
+    // regla anterior, 300 m sobre el nivel del mar, no salía ninguno de los dos.
+    var movements = new ArrayList<String>();
+    try (var harness = harness();
+        var lines =
+            new java.io.BufferedReader(
+                new java.io.InputStreamReader(
+                    Objects.requireNonNull(
+                        getClass().getResourceAsStream("/barcelona-movements.jsonl")),
+                    java.nio.charset.StandardCharsets.UTF_8))) {
+      harness.open();
+      for (String line; (line = lines.readLine()) != null; ) {
+        var event = RegistryCodec.JSON.readValue(line, FlightEvent.class);
+        harness.processElement(event, event.eventTime);
+      }
+      for (var output : harness.extractOutputValues())
+        if (!output.movement.isEmpty())
+          movements.add(
+              output.position.callsign + " " + output.movement + " " + output.nearestAirport);
+    }
+    assertEquals(
+        List.of("RYR556Z landing_observed BCN", "IBE04GA takeoff_observed BCN"), movements);
+  }
+
+  @Test
+  void movements_are_measured_above_each_airport_elevation() {
+    var barcelona = Airports.nearest(41.2971, 2.07846);
+    var madrid = Airports.nearest(40.4934, -3.5722);
+    assertEquals("takeoff_observed", movement(ground(), air(30, 70), barcelona));
+    assertEquals("landing_observed", movement(air(-10, 65), ground(), barcelona));
+    assertEquals("takeoff_observed", movement(ground(), air(640, 70), madrid));
+    assertEquals("landing_observed", movement(air(620, 65), ground(), madrid));
+  }
+
+  @Test
+  void taxiing_and_spurious_ground_flags_are_not_movements() {
+    var barcelona = Airports.nearest(41.2971, 2.07846);
+    assertEquals("", movement(ground(), air(5, 12), barcelona));
+    assertEquals("", movement(air(3000, 150), ground(), barcelona));
+    assertEquals("", movement(ground(), air(1200, 90), Airports.nearest(40.4934, -3.5722)));
+    assertEquals("", movement(ground(), air(30, 70), Airports.nearest(41.5, 2.07846)));
+  }
+
+  private static String movement(FlightEvent before, FlightEvent event, Airports.Nearby airport) {
+    return Trajectory.movement(before, event, airport);
+  }
+
+  private static FlightEvent ground() {
+    var event = event(0);
+    event.onGround = true;
+    event.altitudeM = null;
+    event.velocityMps = 40.;
+    return event;
+  }
+
+  private static FlightEvent air(double altitudeM, double velocityMps) {
+    var event = event(10);
+    event.altitudeM = altitudeM;
+    event.velocityMps = velocityMps;
+    return event;
+  }
+
   static FlightEvent circle(int index) {
     var event = event(index * 10);
     double angle = Math.toRadians(index * 30.);

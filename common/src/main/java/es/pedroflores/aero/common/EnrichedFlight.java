@@ -10,6 +10,10 @@ public class EnrichedFlight implements Serializable {
   public String zone;
   public String nearestAirport;
   public double airportDistanceM;
+
+  /** Altitud barométrica menos la elevación del aeropuerto próximo; null si falta la altitud. */
+  public Double heightAboveAirportM;
+
   public String movement;
 
   public EnrichedFlight() {}

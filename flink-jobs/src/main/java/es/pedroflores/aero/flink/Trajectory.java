@@ -10,6 +10,21 @@ import org.apache.flink.util.OutputTag;
 
 public class Trajectory extends KeyedProcessFunction<String, FlightEvent, EnrichedFlight> {
   public static final OutputTag<AirAlert> ALERTS = new OutputTag<AirAlert>("trajectory-alerts") {};
+
+  /** Un despegue o un aterrizaje solo se atribuye a un aeropuerto del catálogo a menos de 15 km. */
+  static final double AIRPORT_RADIUS_M = 15000;
+
+  /**
+   * Altura máxima sobre la elevación del aeropuerto del punto en el aire contiguo al punto en
+   * tierra, unos 1.500 pies: despegue inicial o tramo final. Antes se exigía estar a más de 300 m
+   * sobre el nivel del mar y, con una muestra cada 10 s, el primer punto en el aire de Barcelona o
+   * Málaga casi nunca llegaba; solo se detectaban movimientos en aeropuertos altos como Madrid.
+   */
+  static final double MOVEMENT_MAX_HEIGHT_M = 450;
+
+  /** Por debajo de unos 58 nudos, un cambio a «en el aire» es del rodaje, no un despegue. */
+  static final double MOVEMENT_MIN_SPEED_MPS = 30;
+
   private transient ValueState<FlightEvent> previous;
   private transient ValueState<Double> distance;
   private transient ValueState<Long> timer;
@@ -66,12 +81,8 @@ public class Trajectory extends KeyedProcessFunction<String, FlightEvent, Enrich
     var airport = Airports.nearest(event.latitude, event.longitude);
     result.nearestAirport = airport.code();
     result.airportDistanceM = airport.distanceM();
-    if (before != null && result.airportDistanceM < 15000) {
-      if (Boolean.TRUE.equals(before.onGround) && event.airborne())
-        result.movement = "takeoff_observed";
-      else if (before.airborne() && Boolean.TRUE.equals(event.onGround))
-        result.movement = "landing_observed";
-    }
+    result.heightAboveAirportM = airport.heightAboveM(event.altitudeM);
+    if (before != null) result.movement = movement(before, event, airport);
     if (Set.of("7500", "7600", "7700").contains(Objects.toString(event.squawk, ""))
         && (before == null || !Objects.equals(event.squawk, before.squawk)))
       context.output(
@@ -127,6 +138,30 @@ public class Trajectory extends KeyedProcessFunction<String, FlightEvent, Enrich
     timer.clear();
     trail.clear();
     lastCircle.clear();
+  }
+
+  /**
+   * Transición tierra/aire entre dos observaciones consecutivas cerca de un aeropuerto. El punto en
+   * el aire tiene que ir rápido y bajo respecto a la elevación de ese aeropuerto, así no cuentan ni
+   * los cambios de estado durante el rodaje ni una marca de «en tierra» errónea de un avión que lo
+   * sobrevuela.
+   */
+  static String movement(FlightEvent before, FlightEvent event, Airports.Nearby airport) {
+    if (airport.distanceM() >= AIRPORT_RADIUS_M) return "";
+    if (Boolean.TRUE.equals(before.onGround) && lowFlight(event, airport))
+      return "takeoff_observed";
+    if (lowFlight(before, airport) && Boolean.TRUE.equals(event.onGround))
+      return "landing_observed";
+    return "";
+  }
+
+  private static boolean lowFlight(FlightEvent event, Airports.Nearby airport) {
+    Double height = airport.heightAboveM(event.altitudeM);
+    return !Boolean.TRUE.equals(event.onGround)
+        && height != null
+        && height <= MOVEMENT_MAX_HEIGHT_M
+        && event.velocityMps != null
+        && event.velocityMps > MOVEMENT_MIN_SPEED_MPS;
   }
 
   static String zone(FlightEvent event) {
