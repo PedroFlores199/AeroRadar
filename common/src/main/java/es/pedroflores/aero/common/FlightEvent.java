@@ -46,10 +46,10 @@ public class FlightEvent implements Serializable {
   }
 
   /**
-   * En vuelo: no se declara en tierra, tiene altitud y va a más de 30 m/s (unos 58 nudos), por encima
-   * de la velocidad de rodaje. No se compara la altitud con un umbral fijo porque es barométrica,
-   * sobre el nivel del mar: con 300 m, un avión en la aproximación final a Barcelona no contaba como
-   * en vuelo y el mismo avión a la misma altura sobre la pista de Madrid sí.
+   * En vuelo: no se declara en tierra, tiene altitud y va a más de 30 m/s (unos 58 nudos), por
+   * encima de la velocidad de rodaje. No se compara la altitud con un umbral fijo porque es
+   * barométrica, sobre el nivel del mar: con 300 m, un avión en la aproximación final a Barcelona
+   * no contaba como en vuelo y el mismo avión a la misma altura sobre la pista de Madrid sí.
    */
   public boolean airborne() {
     return !Boolean.TRUE.equals(onGround)

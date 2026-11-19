@@ -92,7 +92,8 @@ public final class ProducerMain {
             System.err.println("OpenSky: esperando por cuota");
           } catch (java.io.IOException exception) {
             pause = Math.max(60, pause);
-            System.err.println("OpenSky: consulta no disponible; se reintentará sin publicar datos incompletos");
+            System.err.println(
+                "OpenSky: consulta no disponible; se reintentará sin publicar datos incompletos");
           }
           Thread.sleep(Math.max(15, pause) * 1000);
         }
