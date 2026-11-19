@@ -46,8 +46,15 @@ public class ClickHouseStore {
     builder.POST(HttpRequest.BodyPublishers.ofString(body));
     var response = client.send(builder.build(), HttpResponse.BodyHandlers.ofString());
     if (response.statusCode() != 200)
-      throw new IOException("ClickHouse HTTP " + response.statusCode());
+      throw new IOException("ClickHouse HTTP " + response.statusCode() + ": " + reason(response));
     return response.body();
+  }
+
+  /** Primera línea del error de ClickHouse («Code: 27. DB::Exception: …»), sin los datos. */
+  private static String reason(HttpResponse<String> response) {
+    String body = Objects.requireNonNullElse(response.body(), "").strip();
+    String line = body.lines().findFirst().orElse("");
+    return line.length() > 300 ? line.substring(0, 300) + "…" : line;
   }
 
   private static String encode(String value) {

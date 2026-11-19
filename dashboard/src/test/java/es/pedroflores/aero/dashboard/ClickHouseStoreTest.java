@@ -72,9 +72,10 @@ class ClickHouseStoreTest {
   }
 
   @Test
-  void an_http_error_is_reported() {
+  void an_http_error_is_reported_with_the_reason_given_by_clickhouse() {
     status = 500;
-    response = "Code: 62. Syntax error";
-    assertThrows(IOException.class, () -> store.select("SELECT 1"));
+    response = "Code: 62. DB::Exception: Syntax error\nStack trace: ...";
+    var error = assertThrows(IOException.class, () -> store.select("SELECT 1"));
+    assertEquals("ClickHouse HTTP 500: Code: 62. DB::Exception: Syntax error", error.getMessage());
   }
 }
