@@ -16,5 +16,8 @@ public class EnrichedFlight implements Serializable {
 
   public String movement;
 
+  /** {@link FlightEvent#airborne()} calculado en Flink, para que el navegador no repita la regla. */
+  public boolean airborne;
+
   public EnrichedFlight() {}
 }

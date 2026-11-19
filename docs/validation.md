@@ -4,7 +4,7 @@
 
 La reproducción del 10/11/2026 terminó con código cero después de 8.639,994 segundos a 10×. Publicó 1.386.938 posiciones. La consulta final `FINAL` de ClickHouse devuelve 1.386.938 posiciones y 2.758 aeronaves: coinciden con el manifiesto de origen. [Resultado](full-day.json).
 
-Se observaron 3.577 coincidencias de descenso, 112 de giro y 4.559 huecos de cobertura. Son reglas sobre observaciones, no incidentes confirmados ni un recuento de vuelos. No se añadió ningún código de emergencia para la demostración. Las ventanas analíticas muestran minutos cerrados: sin un nuevo avance de la marca de agua, el último minuto abierto de la captura no se cierra artificialmente.
+Se observaron 3.577 coincidencias de descenso, 112 de giro y 4.559 huecos de cobertura. Estas tres cifras son de la versión anterior a medir la altura sobre cada aeropuerto: desde entonces «en vuelo» ya no exige 300 m sobre el nivel del mar y no se avisa un hueco al perder un avión bajo junto a un aeropuerto, así que hay que repetir la medida. Son reglas sobre observaciones, no incidentes confirmados ni un recuento de vuelos. No se añadió ningún código de emergencia para la demostración. Las ventanas analíticas muestran minutos cerrados: sin un nuevo avance de la marca de agua, el último minuto abierto de la captura no se cierra artificialmente.
 
 ## Pruebas de código
 

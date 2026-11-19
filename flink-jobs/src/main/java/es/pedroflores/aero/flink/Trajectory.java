@@ -22,8 +22,11 @@ public class Trajectory extends KeyedProcessFunction<String, FlightEvent, Enrich
    */
   static final double MOVEMENT_MAX_HEIGHT_M = 450;
 
-  /** Por debajo de unos 58 nudos, un cambio a «en el aire» es del rodaje, no un despegue. */
-  static final double MOVEMENT_MIN_SPEED_MPS = 30;
+  /**
+   * Muchas antenas no cubren la pista: dejar de recibir posiciones a menos de esta altura sobre un
+   * aeropuerto próximo es lo normal al aterrizar y no se avisa como hueco de cobertura.
+   */
+  static final double LANDING_GAP_MAX_HEIGHT_M = 300;
 
   private transient ValueState<FlightEvent> previous;
   private transient ValueState<Double> distance;
@@ -61,6 +64,7 @@ public class Trajectory extends KeyedProcessFunction<String, FlightEvent, Enrich
     result.position = event;
     result.zone = zone(event);
     result.movement = "";
+    result.airborne = event.airborne();
     result.measuredVerticalRateMps = event.verticalRateMps;
     if (before != null) {
       double seconds = (event.eventTime - before.eventTime) / 1000.;
@@ -124,7 +128,7 @@ public class Trajectory extends KeyedProcessFunction<String, FlightEvent, Enrich
   public void onTimer(long timestamp, OnTimerContext context, Collector<EnrichedFlight> output)
       throws Exception {
     FlightEvent last = previous.value();
-    if (last != null && last.airborne())
+    if (last != null && last.airborne() && !lostWhileLanding(last))
       context.output(
           ALERTS,
           AirAlert.from(
@@ -142,9 +146,8 @@ public class Trajectory extends KeyedProcessFunction<String, FlightEvent, Enrich
 
   /**
    * Transición tierra/aire entre dos observaciones consecutivas cerca de un aeropuerto. El punto en
-   * el aire tiene que ir rápido y bajo respecto a la elevación de ese aeropuerto, así no cuentan ni
-   * los cambios de estado durante el rodaje ni una marca de «en tierra» errónea de un avión que lo
-   * sobrevuela.
+   * el aire tiene que estar en vuelo (más rápido que el rodaje) y bajo respecto a la elevación de
+   * ese aeropuerto; así no cuenta una marca de «en tierra» errónea de un avión que lo sobrevuela.
    */
   static String movement(FlightEvent before, FlightEvent event, Airports.Nearby airport) {
     if (airport.distanceM() >= AIRPORT_RADIUS_M) return "";
@@ -157,11 +160,16 @@ public class Trajectory extends KeyedProcessFunction<String, FlightEvent, Enrich
 
   private static boolean lowFlight(FlightEvent event, Airports.Nearby airport) {
     Double height = airport.heightAboveM(event.altitudeM);
-    return !Boolean.TRUE.equals(event.onGround)
+    return event.airborne() && height != null && height <= MOVEMENT_MAX_HEIGHT_M;
+  }
+
+  /** Última posición en vuelo, cerca de un aeropuerto y a poca altura sobre él. */
+  static boolean lostWhileLanding(FlightEvent last) {
+    var airport = Airports.nearest(last.latitude, last.longitude);
+    Double height = airport.heightAboveM(last.altitudeM);
+    return airport.distanceM() < AIRPORT_RADIUS_M
         && height != null
-        && height <= MOVEMENT_MAX_HEIGHT_M
-        && event.velocityMps != null
-        && event.velocityMps > MOVEMENT_MIN_SPEED_MPS;
+        && height < LANDING_GAP_MAX_HEIGHT_M;
   }
 
   static String zone(FlightEvent event) {

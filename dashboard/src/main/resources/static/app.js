@@ -28,8 +28,8 @@ const labels = {
   squawk_7600: "Código 7600 observado",
   squawk_7700: "Código 7700 observado",
 };
-const airborne = (event) =>
-  event.onGround !== true && event.altitudeM > 300 && event.velocityMps > 30;
+// La regla «en vuelo» vive en FlightEvent.airborne(); Flink la calcula y la envía en cada posición.
+const airborne = (value) => value.airborne === true;
 let snapshot = null,
   selected = null,
   lastCount = null,
@@ -61,8 +61,9 @@ document
   .forEach((button) =>
     button.addEventListener("click", () => navigate(button.dataset.view)),
   );
-function icon(event, isSelected) {
-  const flying = airborne(event),
+function icon(value, isSelected) {
+  const event = value.position,
+    flying = airborne(value),
     unknown = event.trackDeg === null || event.trackDeg === undefined;
   const color = isSelected ? "#164d20" : flying ? "#3d7848" : "#88928b";
   const shape =
@@ -88,7 +89,7 @@ function filtered() {
           value.toLowerCase().includes(query),
         )) &&
       (!zone || event.zone === zone) &&
-      (!only || airborne(event.position)),
+      (!only || airborne(event)),
   );
 }
 function draw() {
@@ -104,14 +105,14 @@ function draw() {
   visible.forEach((value) => {
     const event = value.position,
       iconKey = [
-        airborne(event),
+        airborne(value),
         Math.round(event.trackDeg ?? -1),
         event.icao === selected,
       ].join("|");
     let marker = markers.get(event.icao);
     if (!marker) {
       marker = L.marker([event.latitude, event.longitude], {
-        icon: icon(event, event.icao === selected),
+        icon: icon(value, event.icao === selected),
         title: event.callsign || event.icao,
         keyboard: true,
       });
@@ -128,7 +129,7 @@ function draw() {
     } else {
       marker.setLatLng([event.latitude, event.longitude]);
       if (markerIcons.get(event.icao) !== iconKey) {
-        marker.setIcon(icon(event, event.icao === selected));
+        marker.setIcon(icon(value, event.icao === selected));
         markerIcons.set(event.icao, iconKey);
       }
       marker.setTooltipContent(
@@ -147,7 +148,7 @@ function draw() {
   });
   $("#visible").textContent = number(visible.length);
   $("#airborne").textContent = number(
-    visible.filter((value) => airborne(value.position)).length,
+    visible.filter(airborne).length,
   );
   if (selected) {
     const current = snapshot.planes.find(

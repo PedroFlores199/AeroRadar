@@ -69,7 +69,8 @@ Elegí Flink por su combinación de DataStream, estado por clave, temporizadores
 | Descenso medido | Dos observaciones consecutivas con velocidad vertical inferior a −15,24 m/s, dentro de 45 segundos; patrón CEP real. Un descenso normal puede cumplirlo y uno prolongado produce varias coincidencias. |
 | Giro en círculo | Giro neto de al menos 330°, predominio del mismo sentido, cierre a menos de 4 km y duración entre uno y cinco minutos. La tolerancia recoge el muestreo; no confirma una espera operacional. |
 | Código especial | 7500, 7600 o 7700, al cambiar el código observado. Los tests verifican los tres; no se insertan emergencias ficticias en la captura. |
-| Sin nuevas posiciones | 180 segundos de tiempo de evento sin observaciones. Puede ser pérdida de cobertura, aterrizaje o salida de la zona. |
+| Sin nuevas posiciones | 180 segundos de tiempo de evento sin observaciones de una aeronave en vuelo. Puede ser pérdida de cobertura, aterrizaje o salida de la zona. No se avisa si la última posición estaba a menos de 15 km de un aeropuerto del catálogo y a menos de 300 m sobre su elevación, porque muchas antenas no cubren la pista. |
+| En vuelo | No declarada en tierra, con altitud conocida y a más de 30 m/s, por encima del rodaje. La altitud no se compara con un umbral fijo porque es barométrica, sobre el nivel del mar. |
 | Distancia | Suma geográfica del tramo observado. Un hueco prolongado reinicia el tramo; no equivale a distancia total del vuelo. |
 | Ventanas de un minuto | Aeronaves distintas en vuelo por zona y transiciones observadas tierra/vuelo a menos de 15 km de un aeropuerto del catálogo. El punto en el aire tiene que ir a más de 30 m/s y a menos de 450 m sobre la elevación de ese aeropuerto: la altitud ADS-B es barométrica, sobre el nivel del mar. Se muestran ventanas cerradas. |
 

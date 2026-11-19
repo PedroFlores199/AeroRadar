@@ -90,6 +90,22 @@ class TrajectoryTest {
   }
 
   @Test
+  void losing_a_low_aircraft_next_to_an_airport_is_not_a_coverage_gap() throws Exception {
+    try (var harness = harness()) {
+      harness.open();
+      var approach = event(0);
+      approach.latitude = 41.27;
+      approach.longitude = 2.07;
+      approach.altitudeM = 120.;
+      approach.velocityMps = 70.;
+      harness.processElement(approach, approach.eventTime);
+      assertTrue(harness.extractOutputValues().getLast().airborne);
+      harness.processWatermark(BASE + 180000);
+      assertNull(harness.getSideOutput(Trajectory.ALERTS));
+    }
+  }
+
+  @Test
   void checkpoint_restore_keeps_the_partial_circle_and_distance() throws Exception {
     org.apache.flink.runtime.checkpoint.OperatorSubtaskState checkpoint;
     try (var first = harness()) {
