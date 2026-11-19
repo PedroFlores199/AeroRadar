@@ -4,7 +4,7 @@ Un radar web de tráfico observado sobre la península, Baleares y su entorno. J
 
 ![Mapa y señales durante una reproducción real](docs/demo.gif)
 
-**[Vídeo real de dos minutos](docs/demo-2min.mp4)** · [Captura del radar](docs/radar.jpg) · [Actividad observada](docs/activity.jpg) · [Pruebas y medidas](docs/validation.md)
+**[Vídeo real de dos minutos](docs/demo-2min.mp4)** · [Captura del radar](docs/radar.jpg) · [Traza de una aeronave](docs/trajectory.jpg) · [Actividad observada](docs/activity.jpg) · [Datos y alcance](docs/sources.jpg) · [Pruebas y medidas](docs/validation.md)
 
 La demo utiliza **1.386.938 posiciones reales de 2.758 aeronaves**, capturadas por ADSB.lol el 10 de noviembre de 2026. Reproduce el día completo a **10×**, conservando los instantes de observación, y se detiene al terminar. No añade aviones ni interpola posiciones. Las señales son coincidencias de reglas, no incidencias confirmadas.
 
