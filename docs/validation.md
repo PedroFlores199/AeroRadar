@@ -8,15 +8,16 @@ Se observaron 3.577 coincidencias de descenso, 112 de giro y 4.559 huecos de cob
 
 ## Pruebas de código
 
-`mvn verify`, Java 21: 37 pruebas pasan.
+`mvn verify`, Java 21: 40 pruebas pasan.
 
 - Ocho del módulo común: contrato Avro, framing de Schema Registry, evolución del esquema, datos nulos, geometría, elevación de cada aeropuerto del catálogo y regla «en vuelo» sin umbral sobre el nivel del mar.
 - Tres del productor de reproducción: reloj original, inicio, duración exclusiva, límite, fin sin bucle, datos desordenados y espera submilisegundo.
 - Una del parser OpenSky: instante de posición, coordenadas ausentes, límites geográficos, campos nulos y códigos.
 - Nueve con el test harness de Flink: rumbo y círculos, estado y distancia tras restaurar checkpoint, huecos, repeticiones, códigos especiales, un despegue y un aterrizaje reales de El Prat tomados del replay, altura sobre la elevación de cada aeropuerto, rodaje y marcas de tierra erróneas, y aviones perdidos a poca altura junto a un aeropuerto.
+- Una que recorre el día real entero del replay con `Trajectory` y el test harness, sin Kafka: 1.051 despegues y 1.465 aterrizajes observados en 16 aeropuertos (Madrid 246/471, Barcelona 282/354, Lisboa 245/257, Málaga 80/132, Valencia 85/88, Bilbao 58/59, Oporto 15/54). La misma prueba sobre el código anterior da 259 y 494 en 7 aeropuertos, casi todos en Madrid, y ninguno en Barcelona. En Madrid salen menos despegues que aterrizajes porque muchos aviones pasan de tierra a «en vuelo» todavía por debajo de 30 m/s, y la regla compara solo dos puntos seguidos; recordar el último punto en tierra lo corregiría. Son cifras de esa clase aislada, no del sistema en marcha: la medida con el compose entero sigue pendiente.
 - Dos ejecuciones reales de Flink local: secuencias consecutivas de descenso con CEP y ventanas de un minuto por zona.
 - Dos sobre el job: todos los nodos del grafo tienen `uid` y la caducidad de las transacciones coincide con el máximo del broker en `compose.yaml`.
-- Doce de la proyección: no retroceder posiciones por reentrega, edad medida con el reloj de evento, señales deduplicadas por clave, filas que coinciden con las columnas de `clickhouse/init.sql`, fechas, parámetros de consulta, errores de ClickHouse y un lote proyectado contra un ClickHouse y un Schema Registry simulados.
+- Catorce del dashboard: no retroceder posiciones por reentrega, edad medida con el reloj de evento, señales deduplicadas por clave, filas que coinciden con las columnas de `clickhouse/init.sql`, fechas, parámetros de consulta, errores de ClickHouse y un lote proyectado contra un ClickHouse y un Schema Registry simulados, y el día y el final del replay leídos de su manifiesto.
 
 `python3 -m unittest discover -s scripts/tests -t scripts`: 12 pruebas del catálogo de aeropuertos, de la importación del histórico y de las utilidades de medida.
 
